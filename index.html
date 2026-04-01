@@ -1,0 +1,2703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ed Solutions Alliance — AI Productivity Toolkit v2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<style>
+@media print {
+  .apikey-bar, .htab, #alertBox, .btn-primary, .btn-sec, .btn-gold,
+  .output-action-row, [class*="carf-policy-header-bar"] button,
+  #tab-tracker, #tab-cos, #tab-grantiq, #tab-carf { display: none !important; }
+  body { background: #fff !important; }
+  .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+  .output-box { display: block !important; border: none !important; background: transparent !important; }
+}
+</style>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', system-ui, sans-serif; background: #eef0ec; color: #1e2430; min-height: 100vh; }
+
+/* ── INPUTS ── */
+select, textarea, input[type="text"], input[type="password"], input[type="date"] {
+  width: 100%; padding: 0.6rem 0.85rem; border: 1.5px solid #d5d9e2;
+  border-radius: 8px; font-size: 0.875rem; font-family: 'DM Sans', inherit;
+  outline: none; transition: border-color .2s, box-shadow .2s; background: #fff; color: #1e2430;
+}
+select:focus, textarea:focus, input:focus { border-color: #1a3a5c; box-shadow: 0 0 0 3px rgba(26,58,92,.1); }
+textarea { resize: vertical; line-height: 1.6; }
+button { cursor: pointer; font-family: 'DM Sans', inherit; }
+
+/* ── TABS ── */
+.htab { padding: 0.7rem 1.15rem; font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,0.55); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: color .2s, border-color .2s; letter-spacing: 0.2px; }
+.htab:hover { color: rgba(255,255,255,0.85); }
+.htab.on { color: #fff; border-bottom-color: #c8a951; }
+
+/* ── CARDS ── */
+.card { background: #fff; border: 1px solid #e2e6ed; border-radius: 14px; padding: 1.5rem; margin-bottom: 1rem; }
+.card-title { font-family: 'DM Serif Display', serif; font-size: 17px; color: #1a3a5c; margin-bottom: 4px; }
+.card-sub { font-size: 12.5px; color: #7a8499; margin-bottom: 1.25rem; line-height: 1.5; }
+
+/* ── LABELS ── */
+.lbl { display: block; font-size: 11.5px; color: #5e697a; margin-bottom: 5px; font-weight: 600; letter-spacing: 0.3px; text-transform: uppercase; }
+
+/* ── PRIMARY BUTTON ── */
+.btn-primary { background: #1a3a5c; color: #fff; border: none; border-radius: 9px; padding: 0.65rem 1.4rem; font-size: 13.5px; font-weight: 600; letter-spacing: 0.2px; transition: background .2s, transform .1s; }
+.btn-primary:hover { background: #122b45; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary:disabled { background: #9aabb8; cursor: not-allowed; transform: none; }
+
+/* ── SECONDARY BUTTON ── */
+.btn-sec { background: transparent; color: #1a3a5c; border: 1.5px solid #1a3a5c; border-radius: 9px; padding: 0.6rem 1.2rem; font-size: 13px; font-weight: 600; transition: all .2s; }
+.btn-sec:hover { background: #1a3a5c; color: #fff; }
+
+/* ── GOLD ACCENT BUTTON ── */
+.btn-gold { background: #c8a951; color: #fff; border: none; border-radius: 9px; padding: 0.65rem 1.4rem; font-size: 13.5px; font-weight: 600; transition: background .2s; }
+.btn-gold:hover { background: #b8973f; }
+
+/* ── OUTPUT BOX ── */
+.output-box { display: none; background: #f8f9fc; border: 1px solid #dde2ee; border-radius: 12px; padding: 1.25rem; margin-top: 1rem; }
+.out-section { margin-bottom: 1rem; }
+.out-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #1a3a5c; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1.5px solid #c8e0f8; }
+.out-text { font-size: 13.5px; line-height: 1.85; color: #2d3748; white-space: pre-wrap; }
+
+/* ── STATUS BADGES ── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.badge-intake { background: #e8f0fe; color: #1a3a5c; }
+.badge-active { background: #d4f5e2; color: #166534; }
+.badge-hold { background: #fff3cd; color: #854d0e; }
+.badge-complete { background: #e8e8e8; color: #555; }
+.badge-urgent { background: #ffe4e4; color: #9b1c1c; }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { background: #f1f4f9; color: #4a5568; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 0.65rem 0.85rem; text-align: left; border-bottom: 1.5px solid #e2e8f0; }
+.data-table td { padding: 0.75rem 0.85rem; border-bottom: 1px solid #eef1f7; vertical-align: middle; }
+.data-table tr:hover td { background: #f9fbfe; }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* ── TONE PILLS ── */
+.tone-pill { padding: 5px 13px; border-radius: 99px; border: 1.5px solid #d5d9e2; background: #fff; font-size: 12px; color: #5e697a; transition: all .15s; font-weight: 500; }
+.tone-pill.active { border-color: #1a3a5c; background: #1a3a5c; color: #fff; }
+
+/* ── GRID HELPERS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+@media (max-width: 640px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+/* ── SPINNER ── */
+.spinner { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; margin-right: 7px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── DEADLINE CARD ── */
+.deadline-item { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1rem; border-radius: 10px; background: #f8f9fc; border: 1px solid #e8ecf4; margin-bottom: 0.5rem; }
+.deadline-days { width: 48px; height: 48px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+
+/* ── API KEY BAR ── */
+.apikey-bar { background: linear-gradient(135deg, #0f2540 0%, #1a3a5c 100%); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+
+/* ── ALERT ── */
+.alert-success { background: #d4f5e2; border: 1px solid #a7e8c0; border-radius: 8px; padding: 0.65rem 1rem; font-size: 13px; color: #166534; margin-bottom: 0.75rem; }
+.alert-error { background: #ffe4e4; border: 1px solid #fca5a5; border-radius: 8px; padding: 0.65rem 1rem; font-size: 13px; color: #9b1c1c; margin-bottom: 0.75rem; }
+.alert-info { background: #e8f0fe; border: 1px solid #bfcffd; border-radius: 8px; padding: 0.65rem 1rem; font-size: 13px; color: #1a3a5c; margin-bottom: 0.75rem; }
+
+/* ── STAT CARDS ── */
+.stat-card { background: #fff; border: 1px solid #e2e6ed; border-radius: 12px; padding: 1.1rem 1.2rem; }
+.stat-num { font-family: 'DM Serif Display', serif; font-size: 32px; color: #1a3a5c; line-height: 1; }
+.stat-label { font-size: 12px; color: #7a8499; font-weight: 500; margin-top: 4px; }
+.stat-delta { font-size: 11px; font-weight: 600; margin-top: 6px; }
+.delta-up { color: #166534; }
+.delta-down { color: #9b1c1c; }
+
+/* ── GRANT SCORE ── */
+.score-ring { width: 80px; height: 80px; flex-shrink: 0; }
+.score-bar-wrap { height: 8px; background: #e8ecf4; border-radius: 99px; overflow: hidden; margin-top: 5px; }
+.score-bar-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+
+/* ── SECTION DIVIDER ── */
+.section-divider { border: none; border-top: 1px solid #e8ecf4; margin: 1.25rem 0; }
+
+/* ══ CARF STUDIO CSS ══ */
+.carf-nav-item { padding:7px 10px; border-radius:7px; font-size:12px; color:#4a5568; cursor:pointer; border:1px solid transparent; transition:all .15s; font-weight:500; margin-bottom:2px; }
+.carf-nav-item:hover { background:#f1f4f9; color:#1a3a5c; }
+.carf-nav-item.carf-active { background:#eaf3e0; color:#2d5016; border-color:#b8d98a; font-weight:700; }
+.carf-section-group-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; color:#3a6b1a; margin:10px 0 5px; padding:0 4px; }
+.carf-doc-row { display:flex; align-items:flex-start; gap:.75rem; padding:.85rem 1rem; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:.5rem; cursor:pointer; transition:all .15s; background:#fff; }
+.carf-doc-row:hover { border-color:#b8d98a; background:#f9fdf4; box-shadow:0 2px 8px rgba(58,107,26,.08); }
+.carf-doc-row.generating { border-color:#c8a951; background:#fffdf2; }
+.carf-doc-row.generated { border-color:#b8d98a; background:#f4fce9; }
+.carf-req-chip { display:inline-block; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:700; background:#fee2e2; color:#9b1c1c; border:1px solid #fca5a5; }
+.carf-opt-chip { display:inline-block; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:700; background:#e8f0fe; color:#1a3a5c; border:1px solid #bfcffd; }
+.carf-std-chip { display:inline-block; padding:2px 7px; border-radius:99px; font-size:10px; font-weight:600; background:#eaf3e0; color:#2d5016; border:1px solid #b8d98a; margin-left:4px; }
+.carf-policy-out { background:#fff; border:1.5px solid #b8d98a; border-radius:12px; margin-top:.75rem; overflow:hidden; }
+.carf-policy-header-bar { background:#2d5016; color:#fff; padding:.85rem 1.25rem; display:flex; align-items:center; justify-content:space-between; }
+.carf-policy-meta-table { width:100%; border-collapse:collapse; font-size:12.5px; border-bottom:1px solid #dde8d0; }
+.carf-policy-meta-table td { padding:5px 14px; border-bottom:1px solid #eef4e6; }
+.carf-policy-meta-table td:first-child { width:38%; background:#f4fce9; font-weight:700; color:#2d5016; font-size:11.5px; text-transform:uppercase; letter-spacing:.3px; }
+.carf-policy-body { padding:1.25rem 1.5rem; font-size:13.5px; line-height:1.85; color:#2d3748; white-space:pre-wrap; }
+.carf-policy-section-head { font-weight:700; font-size:13px; color:#2d5016; text-transform:uppercase; letter-spacing:.4px; margin:1rem 0 .35rem; padding-bottom:4px; border-bottom:1.5px solid #c5dfa0; }
+.carf-chat-wrap { display:flex; flex-direction:column; gap:.5rem; padding:.75rem 0; max-height:400px; overflow-y:auto; }
+.carf-chat-msg { padding:.75rem 1rem; border-radius:10px; font-size:13.5px; line-height:1.7; max-width:90%; }
+.carf-chat-user { background:#2d5016; color:#fff; align-self:flex-end; border-bottom-right-radius:3px; }
+.carf-chat-ai { background:#f1f5ed; color:#1e2430; border:1px solid #d0e0b8; align-self:flex-start; border-bottom-left-radius:3px; white-space:pre-wrap; }
+
+</style>
+</head>
+<body>
+
+<div style="max-width:960px; margin:2rem auto; padding:0 1.25rem;">
+
+  <!-- ══ HEADER ══ -->
+  <div style="background:linear-gradient(135deg,#0f2540 0%,#1a3a5c 60%,#1e4876 100%); border-radius:16px; overflow:hidden; margin-bottom:1rem; box-shadow:0 8px 32px rgba(15,37,64,.22);">
+    <div style="padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem;">
+      <!-- Logo mark -->
+      <div style="width:52px;height:52px;border-radius:12px;background:rgba(200,169,81,.22);border:1.5px solid rgba(200,169,81,.45);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <div style="font-family:'DM Serif Display',serif;font-size:18px;font-weight:700;color:#c8a951;letter-spacing:-0.5px;">ESA</div>
+      </div>
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:17px;color:#fff;letter-spacing:0.2px;">Ed Solutions Alliance — AI Productivity Toolkit</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.6);margin-top:2px;">Dr. Kelly M. Walton, EdD · Principal Partner · <em>From Chaos to Clarity. From Mission to Movement.</em></div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:1.5rem;align-items:center;">
+        <div style="text-align:center;">
+          <div style="font-family:'DM Serif Display',serif;font-size:26px;color:#c8a951;" id="savedCount">0</div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.55);margin-top:-2px;">saved drafts</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-family:'DM Serif Display',serif;font-size:26px;color:#7dd3b5;" id="clientCount">0</div>
+          <div style="font-size:10.5px;color:rgba(255,255,255,.55);margin-top:-2px;">clients</div>
+        </div>
+        <div id="aiIndicator" style="display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border-radius:99px;padding:5px 12px;">
+          <div style="width:7px;height:7px;border-radius:50%;background:#ff6b6b;" id="aiBullet"></div>
+          <span style="font-size:11px;color:rgba(255,255,255,.7);" id="aiStatus">AI: No key</span>
+        </div>
+      </div>
+    </div>
+    <!-- TABS -->
+    <div style="display:flex;border-top:1px solid rgba(255,255,255,.1);overflow-x:auto;">
+      <div class="htab on"  onclick="showTab('grant',this)">✦ Grant Writing</div>
+      <div class="htab" onclick="showTab('strategy',this)">⬡ Strategic Planning</div>
+      <div class="htab" onclick="showTab('client',this)">◈ Client Comms</div>
+      <div class="htab" onclick="showTab('impact',this)">▲ Impact Reporting</div>
+      <div class="htab" onclick="showTab('tracker',this)">⊞ Client Tracker</div>
+      <div class="htab" onclick="showTab('cos',this)">★ Chief of Staff</div>
+      <div class="htab" onclick="showTab('grantiq',this)">⌖ Grant Intelligence</div>
+      <div class="htab" onclick="showTab('carf',this)">⚙ CARF Studio</div>
+    </div>
+  </div>
+
+  <!-- ══ API KEY + ACTIVE CLIENT BAR ══ -->
+  <div class="apikey-bar">
+    <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.7);white-space:nowrap;">🔑 API Key</div>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-api03-..." style="flex:1;min-width:160px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;font-size:13px;" oninput="updateApiStatus()"/>
+    <button class="btn-gold" onclick="saveKey()" style="white-space:nowrap;padding:0.55rem 1.1rem;font-size:12.5px;">Save Key</button>
+    <div style="width:1px;height:24px;background:rgba(255,255,255,.2);flex-shrink:0;"></div>
+    <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.7);white-space:nowrap;">📁 Active Client</div>
+    <input type="text" id="activeClient" placeholder="Client / project name for Drive folders..." style="min-width:180px;flex:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;font-size:13px;" oninput="saveActiveClient()"/>
+    <span style="font-size:10.5px;color:rgba(255,255,255,.35);white-space:nowrap;">Key + client stored locally</span>
+  </div>
+
+  <!-- PDF HEADER SETTINGS ROW -->
+  <div style="background:rgba(15,37,64,.55);border-radius:10px;padding:0.6rem 1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;border:1px solid rgba(255,255,255,.08);">
+    <div style="font-size:11.5px;font-weight:600;color:rgba(255,255,255,.65);white-space:nowrap;">🖨 PDF Header</div>
+    <div style="display:flex;gap:0;border-radius:7px;overflow:hidden;border:1.5px solid rgba(255,255,255,.18);flex-shrink:0;">
+      <button id="hdr-esa" onclick="setPDFHeader('esa')" style="padding:5px 14px;font-size:12px;font-weight:600;background:#c8a951;color:#fff;border:none;cursor:pointer;transition:all .15s;">ESA Branding</button>
+      <button id="hdr-client" onclick="setPDFHeader('client')" style="padding:5px 14px;font-size:12px;font-weight:600;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);border:none;cursor:pointer;transition:all .15s;">Client Branding</button>
+    </div>
+    <div id="clientTaglineWrap" style="display:none;flex:1;min-width:200px;display:flex;align-items:center;gap:0.6rem;">
+      <div style="font-size:11.5px;color:rgba(255,255,255,.6);white-space:nowrap;">Client tagline</div>
+      <input type="text" id="clientTagline" placeholder="e.g. Empowering Youth Since 2008 (optional)" style="flex:1;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;font-size:12px;padding:0.38rem 0.7rem;" oninput="savePDFPrefs()"/>
+    </div>
+    <span style="font-size:10.5px;color:rgba(255,255,255,.3);margin-left:auto;white-space:nowrap;">Applies to all PDF downloads</span>
+  </div>
+
+  <div id="alertBox"></div>
+
+  <!-- ════════════════════════════════════════
+       TAB: GRANT WRITING
+  ════════════════════════════════════════ -->
+  <div id="tab-grant">
+    <div class="card">
+      <div class="card-title">Grant narrative generator</div>
+      <div class="card-sub">Build compelling grant narrative sections powered by real AI. Enter your org details — no identifying client data needed for drafts.</div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Narrative section</label>
+          <select id="grantSection">
+            <option>Statement of need</option>
+            <option>Project description / program narrative</option>
+            <option>Goals and objectives</option>
+            <option>Evaluation plan</option>
+            <option>Organizational capacity</option>
+            <option>Sustainability plan</option>
+            <option>Executive summary</option>
+            <option>Budget narrative</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Funder type</label>
+          <select id="funderType">
+            <option>Federal (Dept. of Education, HHS, etc.)</option>
+            <option>State government</option>
+            <option>Private foundation (e.g. Gates, Blank)</option>
+            <option>Corporate foundation</option>
+            <option>Community foundation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Organization type</label>
+          <select id="orgType">
+            <option>Youth-serving nonprofit</option>
+            <option>Education nonprofit / school support</option>
+            <option>Workforce development org</option>
+            <option>Community health org</option>
+            <option>Arts &amp; culture nonprofit</option>
+            <option>Housing &amp; basic needs org</option>
+            <option>Faith-based nonprofit</option>
+            <option>Advocacy organization</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Grant amount range</label>
+          <select id="grantAmt">
+            <option>Under $25,000</option>
+            <option>$25,000 – $100,000</option>
+            <option>$100,000 – $500,000</option>
+            <option>$500,000 – $1M</option>
+            <option>$1M+</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label class="lbl">Key program details (generalized — no identifying info)</label>
+        <textarea id="grantDetails" rows="5" placeholder="- Serves 500 youth ages 12-18 annually&#10;- After-school tutoring + college prep&#10;- 85% graduation rate vs 60% district avg&#10;- 3-year program with proven outcomes&#10;- Partnership with local school district"></textarea>
+      </div>
+
+      <div style="margin-bottom:1.25rem;">
+        <label class="lbl" style="margin-bottom:8px;">Writing tone</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="grantToneBtns">
+          <button class="tone-pill active" onclick="pickTone(this,'grantToneBtns')">Data-driven + compelling</button>
+          <button class="tone-pill" onclick="pickTone(this,'grantToneBtns')">Community-centered + warm</button>
+          <button class="tone-pill" onclick="pickTone(this,'grantToneBtns')">Formal + academic</button>
+          <button class="tone-pill" onclick="pickTone(this,'grantToneBtns')">Urgent + action-oriented</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;align-items:center;">
+        <button class="btn-primary" id="grantBtn" onclick="generateGrant()">Generate with AI ✦</button>
+        <button class="btn-sec" onclick="copyOutputText('grantBody')">Copy</button>
+        <button class="btn-sec" onclick="saveToTracker('grant')">Save Draft</button>
+        <span id="grantSaved" style="display:none;font-size:12px;color:#166534;font-weight:600;">✓ Saved!</span>
+      </div>
+
+      <div class="output-box" id="grantOutput">
+        <div id="grantBody"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('grantBody')">📋 Copy to clipboard</button>
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="saveToTracker('grant')">💾 Save draft</button>
+          <button data-drive="grantBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('grantBody','Grant Narrative')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Save to Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       TAB: STRATEGIC PLANNING
+  ════════════════════════════════════════ -->
+  <div id="tab-strategy" style="display:none;">
+    <div class="card">
+      <div class="card-title">Strategic planning documents</div>
+      <div class="card-sub">Generate frameworks, roadmaps, and planning tools tailored to your client's organizational context.</div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Document type</label>
+          <select id="stratDoc">
+            <option>3-year strategic roadmap</option>
+            <option>Logic model framework</option>
+            <option>Theory of change</option>
+            <option>SWOT analysis</option>
+            <option>Board governance assessment</option>
+            <option>Capacity-building plan</option>
+            <option>Program evaluation framework</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Planning horizon</label>
+          <select id="stratHorizon">
+            <option>1 year</option>
+            <option>3 years</option>
+            <option>5 years</option>
+            <option>Immediate (90 days)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label class="lbl">Organizational context (generalized)</label>
+        <textarea id="stratContext" rows="5" placeholder="Describe the org's current situation, challenges, and goals. E.g.:&#10;- Mid-size nonprofit, $2M budget, 12 staff&#10;- Experiencing rapid growth after major grant award&#10;- Board transitions underway, new ED hired 8 months ago&#10;- Program expanding from 2 to 4 sites&#10;- Seeking to diversify revenue beyond government contracts"></textarea>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn-primary" id="stratBtn" onclick="generateStrategy()">Generate with AI ✦</button>
+        <button class="btn-sec" onclick="copyOutputText('stratBody')">Copy</button>
+      </div>
+
+      <div class="output-box" id="stratOutput">
+        <div id="stratBody"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('stratBody')">📋 Copy to clipboard</button>
+          <button data-drive="stratBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('stratBody','Strategic Planning Document')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Save to Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       TAB: CLIENT COMMUNICATIONS
+  ════════════════════════════════════════ -->
+  <div id="tab-client" style="display:none;">
+    <div class="card">
+      <div class="card-title">Client communication generator</div>
+      <div class="card-sub">Draft professional emails and correspondence for every stage of the client relationship.</div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Communication type</label>
+          <select id="commType">
+            <option>Initial consultation follow-up</option>
+            <option>Proposal delivery</option>
+            <option>Grant deadline reminder</option>
+            <option>Deliverable submission</option>
+            <option>Project status update</option>
+            <option>Invoice / payment follow-up</option>
+            <option>Engagement renewal pitch</option>
+            <option>Difficult news / setback</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Tone</label>
+          <select id="commTone">
+            <option>Warm + professional</option>
+            <option>Formal + structured</option>
+            <option>Urgent + action-focused</option>
+            <option>Encouraging + supportive</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label class="lbl">Key points to include</label>
+        <textarea id="commDetails" rows="5" placeholder="E.g.:&#10;- Met yesterday, discussed 3-year strategic plan project&#10;- They have a $1.5M federal grant deadline in 6 weeks&#10;- Agreed on 8-week timeline, $18K engagement&#10;- Need to send them our onboarding packet&#10;- Follow-up call scheduled for Thursday"></textarea>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn-primary" id="commBtn" onclick="generateComm()">Generate with AI ✦</button>
+        <button class="btn-sec" onclick="copyOutputText('commBody')">Copy</button>
+      </div>
+
+      <div class="output-box" id="commOutput">
+        <div id="commBody"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('commBody')">📋 Copy to clipboard</button>
+          <button data-drive="commBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('commBody','Client Communication')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Save to Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       TAB: IMPACT REPORTING
+  ════════════════════════════════════════ -->
+  <div id="tab-impact" style="display:none;">
+    <div class="card">
+      <div class="card-title">Impact report generator</div>
+      <div class="card-sub">Transform raw outcome data into compelling narrative sections for annual reports, funder updates, and board presentations.</div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Report section</label>
+          <select id="impactSection">
+            <option>Annual impact summary</option>
+            <option>Funder mid-year report</option>
+            <option>Program outcome narrative</option>
+            <option>Community needs framing</option>
+            <option>Year-over-year growth story</option>
+            <option>Board presentation summary</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Audience</label>
+          <select id="impactAudience">
+            <option>Funders / grantmakers</option>
+            <option>Board of directors</option>
+            <option>Community / public</option>
+            <option>Government stakeholders</option>
+            <option>Corporate partners</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1rem;">
+        <label class="lbl">Outcome data (bullet points)</label>
+        <textarea id="impactData" rows="6" placeholder="Paste your raw numbers and outcomes here. E.g.:&#10;- 487 youth served (up from 310 last year)&#10;- 92% improved GPA by 0.5+ points&#10;- 78% seniors accepted to 4-year college&#10;- $1.2M raised, 110% of goal&#10;- 18 community partnerships&#10;- 3 new staff, team now 15&#10;- Launched after-school program at 2 new sites"></textarea>
+      </div>
+
+      <div style="display:flex;gap:0.75rem;">
+        <button class="btn-primary" id="impactBtn" onclick="generateImpact()">Generate with AI ✦</button>
+        <button class="btn-sec" onclick="copyOutputText('impactBody')">Copy</button>
+      </div>
+
+      <div class="output-box" id="impactOutput">
+        <div id="impactBody"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('impactBody')">📋 Copy to clipboard</button>
+          <button data-drive="impactBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('impactBody','Impact Report')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Save to Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       TAB: CLIENT TRACKER  (NEW)
+  ════════════════════════════════════════ -->
+  <div id="tab-tracker" style="display:none;">
+
+    <!-- Stats row -->
+    <div class="grid-3" style="margin-bottom:1rem;">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-active">0</div>
+        <div class="stat-label">Active clients</div>
+        <div class="stat-delta delta-up" id="stat-active-label">— engagements</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-revenue">$0</div>
+        <div class="stat-label">Pipeline value</div>
+        <div class="stat-delta" id="stat-rev-label" style="color:#7a8499;">across all projects</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-deadlines">0</div>
+        <div class="stat-label">Upcoming deadlines</div>
+        <div class="stat-delta delta-up" id="stat-dead-label">— next 30 days</div>
+      </div>
+    </div>
+
+    <!-- Intake form -->
+    <div class="card">
+      <div class="card-title">Add new client / project</div>
+      <div class="card-sub">Log a new engagement. All data stays in your browser (localStorage).</div>
+
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Organization name</label>
+          <input type="text" id="ci-org" placeholder="e.g., Westside Youth Coalition"/>
+        </div>
+        <div>
+          <label class="lbl">Primary contact</label>
+          <input type="text" id="ci-contact" placeholder="Executive Director name"/>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Org type</label>
+          <select id="ci-type">
+            <option>Youth-serving nonprofit</option>
+            <option>Education nonprofit</option>
+            <option>Workforce development</option>
+            <option>Community health</option>
+            <option>Arts &amp; culture</option>
+            <option>Housing / basic needs</option>
+            <option>Advocacy</option>
+            <option>Faith-based</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Engagement type</label>
+          <select id="ci-engtype">
+            <option>Grant writing</option>
+            <option>Strategic planning</option>
+            <option>Both grant + strategy</option>
+            <option>Coaching / advisory</option>
+            <option>Impact reporting</option>
+            <option>Board development</option>
+            <option>Full-service retainer</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:1rem;">
+        <div>
+          <label class="lbl">Start date</label>
+          <input type="date" id="ci-start"/>
+        </div>
+        <div>
+          <label class="lbl">End / deadline date</label>
+          <input type="date" id="ci-end"/>
+        </div>
+        <div>
+          <label class="lbl">Engagement value ($)</label>
+          <input type="text" id="ci-value" placeholder="e.g., 15000"/>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label class="lbl">Notes / scope of work</label>
+        <textarea id="ci-notes" rows="3" placeholder="Brief description of scope, goals, or anything to track..."></textarea>
+      </div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div>
+          <label class="lbl">Status</label>
+          <select id="ci-status">
+            <option value="intake">Intake / prospect</option>
+            <option value="active">Active</option>
+            <option value="hold">On hold</option>
+            <option value="complete">Complete</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn-primary" style="width:100%;" onclick="addClient()">+ Add client</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client list -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <div class="card-title" style="margin-bottom:0;">Client &amp; project tracker</div>
+        <div style="display:flex;gap:0.5rem;">
+          <select id="filterStatus" onchange="renderClients()" style="width:auto;font-size:12px;padding:0.4rem 0.7rem;">
+            <option value="">All statuses</option>
+            <option value="intake">Intake</option>
+            <option value="active">Active</option>
+            <option value="hold">On hold</option>
+            <option value="complete">Complete</option>
+          </select>
+        </div>
+      </div>
+      <div id="clientTable" style="overflow-x:auto;">
+        <div style="text-align:center;padding:2rem;color:#9aabb8;font-size:13.5px;">
+          No clients yet — add your first engagement above ↑
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       TAB: AI CHIEF OF STAFF  (NEW)
+  ════════════════════════════════════════ -->
+  <div id="tab-cos" style="display:none;">
+
+    <!-- Deadline alerts -->
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="card-title">Upcoming deadlines &amp; alerts</div>
+      <div class="card-sub">Auto-generated from your Client Tracker data.</div>
+      <div id="deadlineAlerts">
+        <div style="text-align:center;padding:1.5rem;color:#9aabb8;font-size:13px;">Add clients with deadline dates in the Client Tracker to see alerts here.</div>
+      </div>
+    </div>
+
+    <!-- Two-column tools -->
+    <div class="grid-2">
+
+      <!-- Meeting summary -->
+      <div class="card">
+        <div class="card-title" style="font-size:15px;">Meeting summary generator</div>
+        <div class="card-sub">Paste raw meeting notes or transcript → get structured summary + action items.</div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Raw meeting notes / transcript</label>
+          <textarea id="meetNotes" rows="7" placeholder="Paste your notes here. Can be messy — bullet points, fragments, partial sentences. E.g.:&#10;&#10;Met w/ Keisha (ED) + Marcus (Programs)&#10;They have Title I deadline March 15&#10;Need budget narrative, outcomes section&#10;Current budget $875K, requesting $200K&#10;Want to add early literacy component&#10;- 3 new schools in scope&#10;Board hasn't approved yet — need by Feb 28&#10;Kelly will draft narrative by Feb 20"></textarea>
+        </div>
+        <button class="btn-primary" id="meetBtn" onclick="generateMeetingSummary()">Summarize with AI ✦</button>
+        <div class="output-box" id="meetOutput">
+          <div id="meetBody"></div>
+          <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+            <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('meetBody')">📋 Copy</button>
+            <button data-drive="meetBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('meetBody','Meeting Summary')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Save to Drive
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Donor communication -->
+      <div class="card">
+        <div class="card-title" style="font-size:15px;">Donor &amp; funder communication</div>
+        <div class="card-sub">Draft stewardship emails, thank-you notes, and relationship-nurturing outreach.</div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Communication type</label>
+          <select id="donorType">
+            <option>Grant award thank-you</option>
+            <option>Grant denial graceful response</option>
+            <option>Funder stewardship update</option>
+            <option>New funder relationship intro</option>
+            <option>LOI follow-up</option>
+            <option>Site visit preparation</option>
+            <option>Year-end donor thank-you</option>
+          </select>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Key details</label>
+          <textarea id="donorDetails" rows="4" placeholder="E.g.:&#10;- Funder: Blank Foundation&#10;- Award: $75,000 for workforce program&#10;- Our program director: Marcus Williams&#10;- Relationship contact: Jennifer Park&#10;- Want to invite for site visit in April"></textarea>
+        </div>
+        <button class="btn-primary" id="donorBtn" onclick="generateDonorComm()">Generate with AI ✦</button>
+        <div class="output-box" id="donorOutput">
+          <div id="donorBody"></div>
+          <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+            <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('donorBody')">📋 Copy</button>
+            <button data-drive="donorBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('donorBody','Donor Communication')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Save to Drive
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly brief -->
+    <div class="card" style="margin-top:0;">
+      <div class="card-title">Weekly chief of staff brief</div>
+      <div class="card-sub">Generate a structured weekly brief for yourself or to share with clients.</div>
+      <div style="margin-bottom:1rem;">
+        <label class="lbl">This week's context (what's happening across your portfolio)</label>
+        <textarea id="weeklyContext" rows="5" placeholder="Paste a brain dump of what's happening this week:&#10;- 3 active grant deadlines (2 in next 10 days)&#10;- Onboarding new client: Community Health Partners&#10;- Waiting on board approval from Westside Youth&#10;- Federal grant narrative draft due to client by Thursday&#10;- Strategy session with Eastside Arts on Wednesday&#10;- Invoice outstanding from January — follow up needed&#10;- 2 new prospect inquiries to respond to"></textarea>
+      </div>
+      <button class="btn-primary" id="weeklyBtn" onclick="generateWeeklyBrief()">Generate Weekly Brief ✦</button>
+      <div class="output-box" id="weeklyOutput">
+        <div id="weeklyBody"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('weeklyBody')">📋 Copy</button>
+          <button data-drive="weeklyBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('weeklyBody','Weekly Chief of Staff Brief')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Save to Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       TAB: GRANT INTELLIGENCE ENGINE  (NEW)
+  ════════════════════════════════════════ -->
+  <div id="tab-grantiq" style="display:none;">
+
+    <!-- Two tools -->
+    <div class="grid-2" style="margin-bottom:0;">
+
+      <!-- Grant fit analyzer -->
+      <div class="card">
+        <div class="card-title" style="font-size:15px;">Grant fit analyzer</div>
+        <div class="card-sub">Paste a grant RFP or description → get a fit score, alignment analysis, and strategic recommendations.</div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Grant RFP / description</label>
+          <textarea id="rfpText" rows="7" placeholder="Paste the grant opportunity description, RFP summary, or key eligibility criteria here. E.g.:&#10;&#10;The XYZ Foundation seeks proposals from organizations serving under-resourced youth ages 14-24 in workforce readiness and career pathway programs. Priority areas: STEM careers, healthcare, skilled trades. Must serve 100+ youth annually. Budget range $50K-$200K. Must demonstrate 2+ years operating history. LOI due April 1, full proposal May 15."></textarea>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Client / org profile (generalized)</label>
+          <textarea id="rfpOrg" rows="4" placeholder="Briefly describe the client organization. E.g.:&#10;- Youth workforce nonprofit, 8 years operating&#10;- Serves 250 young adults ages 16-24 annually&#10;- Focus: healthcare careers + certified nursing pathways&#10;- Current budget: $1.1M, 70% government-funded&#10;- Located in Atlanta, underserved zip codes"></textarea>
+        </div>
+        <button class="btn-primary" id="rfpBtn" onclick="analyzeGrantFit()">Analyze Fit ✦</button>
+        <div class="output-box" id="rfpOutput">
+          <div id="rfpBody"></div>
+          <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+            <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('rfpBody')">📋 Copy</button>
+            <button data-drive="rfpBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('rfpBody','Grant Fit Analysis')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Save to Drive
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grant search assistant -->
+      <div class="card">
+        <div class="card-title" style="font-size:15px;">Grant search assistant</div>
+        <div class="card-sub">Describe an organization → get a curated list of grant types, foundations, and federal programs to pursue.</div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Organization profile</label>
+          <textarea id="grantSearch" rows="5" placeholder="Describe the organization seeking grants. E.g.:&#10;- Youth-serving nonprofit in Atlanta&#10;- Serves 400+ middle + high school students&#10;- Programs: tutoring, mentorship, college access&#10;- Budget: $800K/year&#10;- Current funders: United Way, City of Atlanta&#10;- Needs: program expansion, new site, staffing"></textarea>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Priority funding needs</label>
+          <select id="grantNeed">
+            <option>Program expansion / new site</option>
+            <option>General operating support</option>
+            <option>Capacity building</option>
+            <option>Capital / equipment</option>
+            <option>Staffing / personnel</option>
+            <option>Technology infrastructure</option>
+            <option>Research &amp; evaluation</option>
+          </select>
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="lbl">Grant size target</label>
+          <select id="grantSearchAmt">
+            <option>Any size</option>
+            <option>Under $25K (foundation mini-grants)</option>
+            <option>$25K–$100K</option>
+            <option>$100K–$500K</option>
+            <option>$500K+ (major grants)</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="searchBtn" onclick="generateGrantSearch()">Find Opportunities ✦</button>
+        <div class="output-box" id="searchOutput">
+          <div id="searchBody"></div>
+          <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+            <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('searchBody')">📋 Copy</button>
+            <button data-drive="searchBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('searchBody','Grant Search Results')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              Save to Drive
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Competitive analysis -->
+    <div class="card" style="margin-top:0;">
+      <div class="card-title">Competitive grant positioning</div>
+      <div class="card-sub">Understand how to differentiate a proposal in a competitive field and strengthen the application's value proposition.</div>
+      <div class="grid-2">
+        <div>
+          <label class="lbl">Grant / funder context</label>
+          <textarea id="compGrant" rows="5" placeholder="Describe the grant opportunity and funder priorities..."></textarea>
+        </div>
+        <div>
+          <label class="lbl">Org strengths + differentiators</label>
+          <textarea id="compOrg" rows="5" placeholder="What makes this organization uniquely positioned? E.g.:&#10;- Only org in zip code serving this population&#10;- 92% program completion rate&#10;- Founded by community members, not outside org&#10;- 10-year track record, data-proven outcomes&#10;- Strong school district MOU"></textarea>
+        </div>
+      </div>
+      <div style="margin-top:1rem;">
+        <button class="btn-primary" id="compBtn" onclick="generateCompAnalysis()">Generate Positioning Strategy ✦</button>
+      </div>
+      <div class="output-box" id="compOutput">
+        <div id="compBody"></div>
+        <div style="display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;">
+          <button class="btn-sec" style="font-size:12px;padding:0.45rem 0.9rem;" onclick="copyOutputText('compBody')">📋 Copy</button>
+          <button data-drive="compBody" style="font-size:12px;padding:0.45rem 0.9rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;" onclick="saveToDrive('compBody','Competitive Positioning Strategy')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+            Save to Drive
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════════════════════
+       TAB: CARF ACCREDITATION STUDIO
+  ════════════════════════════════════════════════════ -->
+  <div id="tab-carf" style="display:none;">
+
+    <!-- Banner -->
+    <div style="background:linear-gradient(135deg,#1a2f1a 0%,#2d5016 55%,#3d7020 100%);border-radius:14px;padding:1.2rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1rem;box-shadow:0 6px 28px rgba(26,47,26,.22);">
+      <div style="width:50px;height:50px;border-radius:11px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">⚙</div>
+      <div>
+        <div style="font-family:'DM Serif Display',serif;font-size:17px;color:#fff;">CARF Accreditation Studio</div>
+        <div style="font-size:12px;color:rgba(255,255,255,.62);margin-top:2px;">Universal policy &amp; document generator · 2026 BH &amp; CYS Standards · Real AI generation</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:1.25rem;align-items:center;">
+        <div style="text-align:center;"><div style="font-family:'DM Serif Display',serif;font-size:24px;color:#a8d878;" id="carf-count">0</div><div style="font-size:10px;color:rgba(255,255,255,.5);">docs generated</div></div>
+        <div id="carf-org-indicator" style="background:rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;font-size:11px;color:rgba(255,255,255,.6);">No org profile set</div>
+      </div>
+    </div>
+
+    <!-- ORG PROFILE CARD -->
+    <div class="card" style="border-left:4px solid #3a6b1a;margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;">
+        <div>
+          <div style="font-family:'DM Serif Display',serif;font-size:15px;color:#1a3a5c;">Organization Profile</div>
+          <div style="font-size:12px;color:#7a8499;margin-top:2px;">Saved to browser · auto-inserted into every generated document</div>
+        </div>
+        <button class="btn-sec" style="font-size:12px;padding:.45rem .9rem;border-color:#3a6b1a;color:#3a6b1a;" onclick="saveCARFProfile()">Save Profile</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:.85rem;">
+        <div><label class="lbl">Organization name</label><input type="text" id="cp-org" placeholder="e.g., Zion Foundation, Inc."/></div>
+        <div><label class="lbl">Executive Director / CEO name</label><input type="text" id="cp-ed" placeholder="e.g., Dr. Tiffany Sellers"/></div>
+        <div><label class="lbl">ED title</label><input type="text" id="cp-title" placeholder="e.g., Executive Director &amp; CEO"/></div>
+      </div>
+      <div class="grid-3" style="margin-bottom:.85rem;">
+        <div><label class="lbl">State</label><input type="text" id="cp-state" placeholder="e.g., Georgia"/></div>
+        <div><label class="lbl">City / Region</label><input type="text" id="cp-city" placeholder="e.g., Atlanta, Metro Atlanta"/></div>
+        <div><label class="lbl">Primary funding source</label><input type="text" id="cp-fund" placeholder="e.g., Georgia DFCS, Medicaid, HHS"/></div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label class="lbl">CARF manual</label>
+          <select id="cp-manual">
+            <option value="BH">Behavioral Health (BH)</option>
+            <option value="CYS">Child and Youth Services (CYS)</option>
+            <option value="BOTH">Both BH + CYS</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Program / service type</label>
+          <select id="cp-program">
+            <option>Outpatient Treatment</option>
+            <option>Intensive Outpatient Treatment (IOP)</option>
+            <option>Residential Treatment</option>
+            <option>Case Management / Services Coordination</option>
+            <option>Crisis Services</option>
+            <option>Assertive Community Treatment (ACT)</option>
+            <option>Prevention Services</option>
+            <option>Foster Care / Specialized Foster Care</option>
+            <option>Adoption Services</option>
+            <option>Family Preservation / Intensive Family-Based</option>
+            <option>Child/Youth Day Care</option>
+            <option>Youth Independent Living (ILP)</option>
+            <option>Rapid Rehousing (RRH)</option>
+            <option>Assessment and Referral</option>
+            <option>Supported Living</option>
+            <option>CCBHC</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl">Population served</label>
+          <input type="text" id="cp-pop" placeholder="e.g., youth ages 18-24, adults with SMI"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- TWO-COLUMN LAYOUT -->
+    <div style="display:grid;grid-template-columns:255px 1fr;gap:1rem;align-items:start;">
+
+      <!-- LEFT NAV -->
+      <div class="card" style="padding:.85rem;position:sticky;top:1rem;">
+        <div class="carf-section-group-label">§1 ASPIRE to Excellence®</div>
+        <div class="carf-nav-item carf-active" onclick="loadCARFSection('1A',this)">1.A Leadership</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1B',this)">1.B Governance</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1C',this)">1.C Strategic Planning</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1D',this)">1.D Stakeholder Input</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1E',this)">1.E Legal Requirements</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1F',this)">1.F Financial Planning</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1G',this)">1.G Risk Management</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1H',this)">1.H Health &amp; Safety</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1I',this)">1.I Workforce Dev. &amp; Mgmt</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1J',this)">1.J Rights of Persons Served</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1K',this)">1.K Accessibility</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1L',this)">1.L Performance Measurement</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('1M',this)">1.M Performance Improvement</div>
+        <div class="carf-section-group-label">§2 General Program Standards</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2A',this)">2.A Program/Service Structure</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2B',this)">2.B Screening &amp; Access</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2C',this)">2.C Person-Centered Planning</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2D',this)">2.D Transition / Discharge</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2E',this)">2.E Medication Use</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2F',this)">2.F Nonviolent Practices</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('2G',this)">2.G Records Management</div>
+        <div class="carf-section-group-label" style="border-top:1px solid #e8ecf4;padding-top:8px;margin-top:6px;">Tools</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('PLANS',this)">Planning Templates</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('FORMS',this)">Forms &amp; Checklists</div>
+        <div class="carf-nav-item" onclick="loadCARFSection('CONSULT',this)" style="background:#eaf3e0;color:#2d5016;border:1px solid #b8d98a;font-weight:700;margin-top:4px;">⚡ AI CARF Consultant</div>
+      </div>
+
+      <!-- RIGHT CONTENT PANE -->
+      <div id="carf-pane">
+        <div class="card" style="text-align:center;padding:2.5rem;color:#7a8499;">
+          <div style="font-size:28px;margin-bottom:.75rem;">⚙</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:#1a3a5c;margin-bottom:.5rem;">CARF Accreditation Studio</div>
+          <div style="font-size:13px;">Fill in your Organization Profile above, then select a standards section from the left to generate required CARF documents.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+var savedCount = 0;
+var clients = JSON.parse(localStorage.getItem('esa_clients') || '[]');
+
+// ── TAB SWITCHING ──
+function showTab(name, el) {
+  ['grant','strategy','client','impact','tracker','cos','grantiq','carf'].forEach(function(t) {
+    document.getElementById('tab-'+t).style.display = 'none';
+  });
+  document.querySelectorAll('.htab').forEach(function(b) {
+    b.classList.remove('on');
+  });
+  document.getElementById('tab-'+name).style.display = 'block';
+  el.classList.add('on');
+  if (name === 'tracker') renderClients();
+  if (name === 'cos') renderDeadlineAlerts();
+}
+
+// ── API KEY ──
+function saveKey() {
+  var k = document.getElementById('apiKeyInput').value.trim();
+  if (!k) { showAlert('Please enter your Anthropic API key first.','error'); return; }
+  localStorage.setItem('esa_api_key', k);
+  updateApiStatus();
+  showAlert('API key saved! AI generation is now active.','success');
+}
+
+function getApiKey() {
+  var fromInput = document.getElementById('apiKeyInput').value.trim();
+  var fromStorage = localStorage.getItem('esa_api_key') || '';
+  return fromInput || fromStorage;
+}
+
+function updateApiStatus() {
+  var k = getApiKey();
+  var bullet = document.getElementById('aiBullet');
+  var status = document.getElementById('aiStatus');
+  if (k && k.startsWith('sk-ant')) {
+    bullet.style.background = '#7dd3b5';
+    status.textContent = 'AI: Active';
+    document.getElementById('apiKeyInput').value = k;
+  } else if (k) {
+    bullet.style.background = '#c8a951';
+    status.textContent = 'AI: Check key';
+  } else {
+    bullet.style.background = '#ff6b6b';
+    status.textContent = 'AI: No key';
+  }
+}
+
+// ── TONE PILLS ──
+function pickTone(el, groupId) {
+  document.querySelectorAll('#'+groupId+' .tone-pill').forEach(function(b){ b.classList.remove('active'); });
+  el.classList.add('active');
+}
+
+// ── ALERT ──
+function showAlert(msg, type) {
+  var cls = type === 'error' ? 'alert-error' : (type === 'info' ? 'alert-info' : 'alert-success');
+  document.getElementById('alertBox').innerHTML = '<div class="'+cls+'">'+msg+'</div>';
+  setTimeout(function(){ document.getElementById('alertBox').innerHTML=''; }, 4000);
+}
+
+// ══════════════════════════════════════════
+// AI CALL
+// ══════════════════════════════════════════
+async function callClaude(prompt, btnId, outputId, bodyId) {
+  var key = getApiKey();
+  if (!key) {
+    showAlert('Please enter your Anthropic API key in the bar above.','error');
+    return false;
+  }
+
+  var btn = document.getElementById(btnId);
+  var origText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating...';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        system: 'You are an expert nonprofit consultant and grant writer working for Ed Solutions Alliance, led by Dr. Kelly M. Walton. You write compelling, professional content for nonprofits. Format your responses with clear section headers using ALL CAPS followed by a colon (e.g., "EXECUTIVE SUMMARY:"). Use line breaks between sections. Be specific, data-informed, and professionally warm in tone. Never include disclaimers or meta-commentary.',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!resp.ok) {
+      var err = await resp.json();
+      throw new Error(err.error?.message || 'API error ' + resp.status);
+    }
+
+    var data = await resp.json();
+    var text = data.content[0].text;
+    renderAIOutput(text, bodyId);
+    document.getElementById(outputId).style.display = 'block';
+    btn.disabled = false;
+    btn.innerHTML = origText;
+    return true;
+  } catch(e) {
+    showAlert('Error: ' + e.message,'error');
+    btn.disabled = false;
+    btn.innerHTML = origText;
+    return false;
+  }
+}
+
+function renderAIOutput(text, bodyId) {
+  var sections = text.split('\n\n');
+  var html = '';
+  sections.forEach(function(block) {
+    block = block.trim();
+    if (!block) return;
+    // Detect section header pattern: ALL CAPS word(s) followed by colon
+    var headerMatch = block.match(/^([A-Z][A-Z\s\/&\-]+):\s*([\s\S]*)$/);
+    if (headerMatch) {
+      html += '<div class="out-section">';
+      html += '<div class="out-label">'+headerMatch[1]+'</div>';
+      if (headerMatch[2].trim()) {
+        html += '<div class="out-text">'+headerMatch[2].trim().replace(/\n/g,'<br/>')+'</div>';
+      }
+      html += '</div>';
+    } else {
+      html += '<div class="out-section"><div class="out-text">'+block.replace(/\n/g,'<br/>')+'</div></div>';
+    }
+  });
+  document.getElementById(bodyId).innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// GRANT WRITING
+// ══════════════════════════════════════════
+async function generateGrant() {
+  var section = document.getElementById('grantSection').value;
+  var funder = document.getElementById('funderType').value;
+  var org = document.getElementById('orgType').value;
+  var amt = document.getElementById('grantAmt').value;
+  var details = document.getElementById('grantDetails').value.trim();
+  var tone = document.querySelector('#grantToneBtns .tone-pill.active')?.textContent || 'Data-driven + compelling';
+  if (!details) { showAlert('Please enter key program details first.','error'); return; }
+
+  var prompt = `Write a professional grant narrative section for a nonprofit grant proposal.
+
+Section: ${section}
+Funder type: ${funder}
+Organization type: ${org}
+Grant amount: ${amt}
+Writing tone: ${tone}
+Program details: ${details}
+
+Write a complete, compelling ${section} section (approximately 3-5 paragraphs). Use clear section headers. Make it persuasive, specific, and aligned with the funder's priorities.`;
+
+  await callClaude(prompt, 'grantBtn', 'grantOutput', 'grantBody');
+}
+
+// ══════════════════════════════════════════
+// STRATEGIC PLANNING
+// ══════════════════════════════════════════
+async function generateStrategy() {
+  var doc = document.getElementById('stratDoc').value;
+  var horizon = document.getElementById('stratHorizon').value;
+  var context = document.getElementById('stratContext').value.trim();
+  if (!context) { showAlert('Please enter organizational context first.','error'); return; }
+
+  var prompt = `Create a ${doc} for a nonprofit organization.
+
+Planning horizon: ${horizon}
+Organizational context: ${context}
+
+Develop a comprehensive, actionable ${doc} with clear sections, specific recommendations, and measurable elements. Include relevant frameworks and use professional nonprofit consulting language.`;
+
+  await callClaude(prompt, 'stratBtn', 'stratOutput', 'stratBody');
+}
+
+// ══════════════════════════════════════════
+// CLIENT COMMUNICATIONS
+// ══════════════════════════════════════════
+async function generateComm() {
+  var type = document.getElementById('commType').value;
+  var tone = document.getElementById('commTone').value;
+  var details = document.getElementById('commDetails').value.trim();
+  if (!details) { showAlert('Please enter key points first.','error'); return; }
+
+  var prompt = `Draft a professional email communication for a nonprofit consulting firm.
+
+Communication type: ${type}
+Tone: ${tone}
+Key points to include: ${details}
+Sender: Dr. Kelly M. Walton, Principal Partner, Ed Solutions Alliance
+
+Write a complete email with subject line and body. The email should be professional yet warm, reflecting the consulting relationship. Use [Bracketed placeholders] for any client-specific details.`;
+
+  await callClaude(prompt, 'commBtn', 'commOutput', 'commBody');
+}
+
+// ══════════════════════════════════════════
+// IMPACT REPORTING
+// ══════════════════════════════════════════
+async function generateImpact() {
+  var section = document.getElementById('impactSection').value;
+  var audience = document.getElementById('impactAudience').value;
+  var data = document.getElementById('impactData').value.trim();
+  if (!data) { showAlert('Please enter outcome data first.','error'); return; }
+
+  var prompt = `Write an impact report narrative section for a nonprofit organization.
+
+Section: ${section}
+Audience: ${audience}
+Outcome data: ${data}
+
+Transform these numbers into compelling narrative. Humanize the data with powerful language. Make funders and stakeholders feel the real impact. Balance storytelling with accountability for results.`;
+
+  await callClaude(prompt, 'impactBtn', 'impactOutput', 'impactBody');
+}
+
+// ══════════════════════════════════════════
+// CLIENT TRACKER
+// ══════════════════════════════════════════
+function addClient() {
+  var org = document.getElementById('ci-org').value.trim();
+  if (!org) { showAlert('Please enter an organization name.','error'); return; }
+
+  var client = {
+    id: Date.now(),
+    org: org,
+    contact: document.getElementById('ci-contact').value.trim(),
+    type: document.getElementById('ci-type').value,
+    engtype: document.getElementById('ci-engtype').value,
+    start: document.getElementById('ci-start').value,
+    end: document.getElementById('ci-end').value,
+    value: document.getElementById('ci-value').value.trim(),
+    notes: document.getElementById('ci-notes').value.trim(),
+    status: document.getElementById('ci-status').value,
+    added: new Date().toLocaleDateString()
+  };
+
+  clients.push(client);
+  localStorage.setItem('esa_clients', JSON.stringify(clients));
+  updateClientCount();
+  renderClients();
+  // Clear form
+  ['ci-org','ci-contact','ci-start','ci-end','ci-value','ci-notes'].forEach(function(id){ document.getElementById(id).value=''; });
+  showAlert('Client added to tracker!','success');
+}
+
+function removeClient(id) {
+  clients = clients.filter(function(c){ return c.id !== id; });
+  localStorage.setItem('esa_clients', JSON.stringify(clients));
+  updateClientCount();
+  renderClients();
+}
+
+function updateClientCount() {
+  document.getElementById('clientCount').textContent = clients.length;
+  var active = clients.filter(function(c){ return c.status==='active'; }).length;
+  document.getElementById('stat-active').textContent = active;
+  document.getElementById('stat-active-label').textContent = active + ' active engagement' + (active!==1?'s':'');
+
+  var rev = clients.reduce(function(sum,c){ return sum + (parseFloat(c.value)||0); },0);
+  document.getElementById('stat-revenue').textContent = '$' + rev.toLocaleString();
+
+  var now = new Date(); now.setHours(0,0,0,0);
+  var soon = new Date(now); soon.setDate(soon.getDate()+30);
+  var deadlines = clients.filter(function(c){ if (!c.end) return false; var d = new Date(c.end); return d >= now && d <= soon; }).length;
+  document.getElementById('stat-deadlines').textContent = deadlines;
+  document.getElementById('stat-dead-label').textContent = deadlines + ' deadline' + (deadlines!==1?'s':'') + ' in next 30 days';
+}
+
+function renderClients() {
+  var filter = document.getElementById('filterStatus')?.value || '';
+  var list = filter ? clients.filter(function(c){ return c.status===filter; }) : clients;
+
+  if (!list.length) {
+    document.getElementById('clientTable').innerHTML = '<div style="text-align:center;padding:2rem;color:#9aabb8;font-size:13.5px;">' + (filter ? 'No clients with this status.' : 'No clients yet — add your first engagement above ↑') + '</div>';
+    return;
+  }
+
+  var statusBadge = { intake:'<span class="badge badge-intake">Intake</span>', active:'<span class="badge badge-active">Active</span>', hold:'<span class="badge badge-hold">On hold</span>', complete:'<span class="badge badge-complete">Complete</span>' };
+  var html = '<table class="data-table"><thead><tr><th>Organization</th><th>Type</th><th>Engagement</th><th>Deadline</th><th>Value</th><th>Status</th><th></th></tr></thead><tbody>';
+
+  list.forEach(function(c) {
+    var daysLeft = '';
+    if (c.end) {
+      var d = new Date(c.end); var now = new Date(); now.setHours(0,0,0,0);
+      var diff = Math.ceil((d-now)/86400000);
+      if (diff < 0) daysLeft = '<span style="font-size:11px;color:#9b1c1c;">'+Math.abs(diff)+'d overdue</span>';
+      else if (diff <= 7) daysLeft = '<span style="font-size:11px;color:#b45309;font-weight:600;">'+diff+'d left</span>';
+      else if (diff <= 30) daysLeft = '<span style="font-size:11px;color:#166534;">'+diff+'d</span>';
+      else daysLeft = '<span style="font-size:11px;color:#7a8499;">'+c.end+'</span>';
+    }
+
+    html += '<tr>';
+    html += '<td><div style="font-weight:600;font-size:13.5px;">'+c.org+'</div>'+(c.contact?'<div style="font-size:11.5px;color:#7a8499;">'+c.contact+'</div>':'')+'</td>';
+    html += '<td style="font-size:12px;color:#5e697a;">'+c.type+'</td>';
+    html += '<td style="font-size:12px;">'+c.engtype+'</td>';
+    html += '<td>'+daysLeft+'</td>';
+    html += '<td style="font-weight:600;color:#1a3a5c;">'+(c.value?'$'+parseFloat(c.value).toLocaleString():'—')+'</td>';
+    html += '<td>'+(statusBadge[c.status]||'')+'</td>';
+    html += '<td><button onclick="removeClient('+c.id+')" style="background:none;border:none;color:#ccc;font-size:16px;padding:2px 6px;" title="Remove">×</button></td>';
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  document.getElementById('clientTable').innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+// CHIEF OF STAFF
+// ══════════════════════════════════════════
+function renderDeadlineAlerts() {
+  var now = new Date(); now.setHours(0,0,0,0);
+  var upcoming = clients.filter(function(c){ if(!c.end||c.status==='complete') return false; var d=new Date(c.end); return d>=now; })
+    .sort(function(a,b){ return new Date(a.end)-new Date(b.end); })
+    .slice(0,6);
+
+  if (!upcoming.length) {
+    document.getElementById('deadlineAlerts').innerHTML = '<div style="text-align:center;padding:1.5rem;color:#9aabb8;font-size:13px;">No upcoming deadlines. Add clients with end dates in the Client Tracker.</div>';
+    return;
+  }
+
+  var html = '';
+  upcoming.forEach(function(c) {
+    var d = new Date(c.end); var diff = Math.ceil((d-now)/86400000);
+    var color = diff <= 3 ? '#9b1c1c' : diff <= 7 ? '#b45309' : diff <= 14 ? '#1a3a5c' : '#166534';
+    var bg = diff <= 3 ? '#ffe4e4' : diff <= 7 ? '#fff3cd' : diff <= 14 ? '#e8f0fe' : '#d4f5e2';
+    html += '<div class="deadline-item">';
+    html += '<div class="deadline-days" style="background:'+bg+';">';
+    html += '<div style="font-family:\'DM Serif Display\',serif;font-size:20px;color:'+color+';line-height:1;">'+diff+'</div>';
+    html += '<div style="font-size:9px;color:'+color+';font-weight:600;">DAYS</div>';
+    html += '</div>';
+    html += '<div style="flex:1;">';
+    html += '<div style="font-weight:600;font-size:13.5px;">'+c.org+'</div>';
+    html += '<div style="font-size:12px;color:#7a8499;margin-top:2px;">'+c.engtype+' · '+c.end+'</div>';
+    html += '</div>';
+    if (diff <= 7) html += '<span class="badge badge-urgent">Urgent</span>';
+    html += '</div>';
+  });
+
+  document.getElementById('deadlineAlerts').innerHTML = html;
+}
+
+async function generateMeetingSummary() {
+  var notes = document.getElementById('meetNotes').value.trim();
+  if (!notes) { showAlert('Please paste your meeting notes first.','error'); return; }
+
+  var prompt = `Summarize these meeting notes into a structured professional meeting summary.
+
+Meeting notes: ${notes}
+
+Create a clean summary with:
+- MEETING OVERVIEW: date, attendees (if mentioned), purpose
+- KEY DECISIONS: bullet list of decisions made
+- ACTION ITEMS: each item with owner and deadline if mentioned
+- NEXT STEPS: what happens next
+- FOLLOW-UP NEEDED: anything still outstanding or unclear
+
+Be concise but complete. Use professional language appropriate for a consulting firm.`;
+
+  await callClaude(prompt, 'meetBtn', 'meetOutput', 'meetBody');
+}
+
+async function generateDonorComm() {
+  var type = document.getElementById('donorType').value;
+  var details = document.getElementById('donorDetails').value.trim();
+  if (!details) { showAlert('Please enter key details first.','error'); return; }
+
+  var prompt = `Draft a professional donor/funder communication.
+
+Type: ${type}
+Context and details: ${details}
+From: Dr. Kelly M. Walton on behalf of the client organization
+
+Write a complete, relationship-centered email. For thank-yous: be warm and specific about impact. For follow-ups: be professional and forward-looking. Use [brackets] for specific placeholders. Include subject line.`;
+
+  await callClaude(prompt, 'donorBtn', 'donorOutput', 'donorBody');
+}
+
+async function generateWeeklyBrief() {
+  var ctx = document.getElementById('weeklyContext').value.trim();
+  if (!ctx) { showAlert('Please enter this week\'s context first.','error'); return; }
+
+  var prompt = `Generate a structured weekly chief of staff brief for a nonprofit consulting firm.
+
+This week's portfolio context: ${ctx}
+
+Create a clear weekly brief with:
+- WEEK AT A GLANCE: 2-3 sentence summary of priority themes
+- CRITICAL THIS WEEK: items that cannot slip (deadlines, approvals needed, urgent decisions)
+- ACTIVE PROJECTS: status summary of ongoing engagements
+- THIS WEEK'S SCHEDULE: suggested daily priority structure
+- WATCH LIST: items to monitor that may need attention
+- QUICK WINS: small actions that can move things forward
+- END OF WEEK GOALS: 3-5 concrete outcomes to achieve by Friday
+
+Be practical and direct. This is for Dr. Kelly M. Walton's own use.`;
+
+  await callClaude(prompt, 'weeklyBtn', 'weeklyOutput', 'weeklyBody');
+}
+
+// ══════════════════════════════════════════
+// GRANT INTELLIGENCE
+// ══════════════════════════════════════════
+async function analyzeGrantFit() {
+  var rfp = document.getElementById('rfpText').value.trim();
+  var org = document.getElementById('rfpOrg').value.trim();
+  if (!rfp || !org) { showAlert('Please enter both the grant RFP and org profile.','error'); return; }
+
+  var prompt = `Analyze the fit between this grant opportunity and organization.
+
+GRANT OPPORTUNITY / RFP:
+${rfp}
+
+ORGANIZATION PROFILE:
+${org}
+
+Provide a detailed fit analysis with:
+- FIT SCORE: Rate alignment on a scale of 1-10 and explain why
+- STRONG ALIGNMENTS: Where the org clearly meets or exceeds requirements
+- GAPS / CONCERNS: Where the fit is weaker or requirements may not be met
+- ELIGIBILITY CHECK: Is this org eligible? Any red flags?
+- COMPETITIVE ADVANTAGE: What makes this org stand out for this grant?
+- RECOMMENDED APPROACH: Should they apply? If yes, what's the winning angle?
+- NARRATIVE PRIORITIES: What to emphasize in the application
+
+Be direct, specific, and strategic.`;
+
+  await callClaude(prompt, 'rfpBtn', 'rfpOutput', 'rfpBody');
+}
+
+async function generateGrantSearch() {
+  var profile = document.getElementById('grantSearch').value.trim();
+  var need = document.getElementById('grantNeed').value;
+  var amt = document.getElementById('grantSearchAmt').value;
+  if (!profile) { showAlert('Please enter an org profile first.','error'); return; }
+
+  var prompt = `Identify grant funding opportunities for this nonprofit organization.
+
+Organization profile: ${profile}
+Primary funding need: ${need}
+Target grant size: ${amt}
+
+Provide a curated funding roadmap:
+- FEDERAL PROGRAMS: Relevant federal grant programs to pursue (with department/program names)
+- NATIONAL FOUNDATIONS: Major private foundations aligned with this work
+- REGIONAL/LOCAL FOUNDATIONS: Types of regional funders to target (community foundations, local corporate foundations)
+- CORPORATE GIVING: Corporate funders or CSR programs likely aligned
+- APPLICATION STRATEGY: Recommended sequencing and priority order
+- CAPACITY BUILDING TIP: One thing to strengthen before applying for larger grants
+- QUICK WINS: 2-3 grants most likely to fund them in the next 6 months
+
+Be specific with program names, eligibility notes, and strategic rationale.`;
+
+  await callClaude(prompt, 'searchBtn', 'searchOutput', 'searchBody');
+}
+
+async function generateCompAnalysis() {
+  var grant = document.getElementById('compGrant').value.trim();
+  var org = document.getElementById('compOrg').value.trim();
+  if (!grant || !org) { showAlert('Please fill in both fields.','error'); return; }
+
+  var prompt = `Develop a competitive positioning strategy for a grant application.
+
+Grant / funder context: ${grant}
+Organization strengths and differentiators: ${org}
+
+Create a strategic positioning guide:
+- UNIQUE VALUE PROPOSITION: The one thing that makes this org different from all other applicants
+- NARRATIVE FRAME: The overarching story to tell in this proposal
+- DATA POINTS TO LEAD WITH: Which metrics will resonate most with this funder
+- LANGUAGE TO USE: Specific phrases and framing aligned with funder priorities
+- LANGUAGE TO AVOID: Anything that might hurt the application
+- DIFFERENTIATORS TO EMPHASIZE: Top 3 competitive advantages
+- WEAKNESSES TO ADDRESS: How to neutralize or contextualize weaker areas
+- WINNING STRATEGY: Overall approach to beat the competition`;
+
+  await callClaude(prompt, 'compBtn', 'compOutput', 'compBody');
+}
+
+// ══════════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════════
+function copyOutputText(bodyId) {
+  var el = document.getElementById(bodyId);
+  var text = el.innerText || el.textContent;
+  navigator.clipboard.writeText(text).then(function(){ showAlert('Copied to clipboard!','success'); });
+}
+
+function saveToTracker(type) {
+  savedCount++;
+  document.getElementById('savedCount').textContent = savedCount;
+  showAlert('Draft saved! (' + savedCount + ' total)','success');
+}
+
+// ══════════════════════════════════════════
+// SAVE TO GOOGLE DRIVE (with folder structure)
+// ══════════════════════════════════════════
+async function saveToDrive(bodyId, label, folder, noClient) {
+  var key = getApiKey();
+  if (!key) { showAlert('Please enter your Anthropic API key to save to Drive.','error'); return; }
+  var el = document.getElementById(bodyId);
+  if (!el || !(el.innerText || el.textContent).trim()) { showAlert('Nothing to save yet — generate content first.','error'); return; }
+  var content = el.innerText || el.textContent;
+
+  var clientName = '';
+  if (!noClient) {
+    clientName = ((document.getElementById('activeClient') || {}).value || '').trim();
+    if (!clientName) {
+      clientName = window.prompt('Enter client / project name for the Drive subfolder:') || 'General';
+    }
+  }
+
+  var driveBtn = document.querySelector('[data-drive="'+bodyId+'"]');
+  var origLabel = driveBtn ? driveBtn.innerHTML : '';
+  if (driveBtn) {
+    driveBtn.disabled = true;
+    driveBtn.innerHTML = '<span class="spinner" style="border-color:rgba(45,80,22,.2);border-top-color:#2d5016;width:12px;height:12px;border-width:2px;margin-right:5px;"></span>Saving...';
+  }
+
+  var folderPath = noClient
+    ? 'ESA AI Toolkit/' + (folder || 'Documents')
+    : 'ESA AI Toolkit/' + (folder || 'Documents') + '/' + clientName;
+  var docTitle = noClient
+    ? 'ESA | ' + label + ' (' + new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + ')'
+    : 'ESA | ' + label + ' - ' + clientName + ' (' + new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) + ')';
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: 'Save a Google Doc using these steps:\n1. Create the folder path "' + folderPath + '" in Google Drive (create any missing parent folders)\n2. Create a new Google Doc titled "' + docTitle + '" inside that deepest folder\n3. Write this content into the doc:\n\n' + content }],
+        mcp_servers: [{ type: 'url', url: 'https://drive.mcp.claude.com/mcp', name: 'google-drive' }]
+      })
+    });
+    var data = await resp.json();
+    if (data.content && data.content.length > 0) {
+      savedCount++;
+      document.getElementById('savedCount').textContent = savedCount;
+      var responseText = (data.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');
+      var linkMatch = responseText.match(/https:\/\/docs\.google\.com\/[^\s"')>]+/);
+      if (linkMatch) {
+        showAlert('Saved to Drive: <em>' + folderPath + '</em> &nbsp;<a href="'+linkMatch[0]+'" target="_blank" style="color:#166534;font-weight:700;text-decoration:underline;">Open &rarr;</a>','success');
+      } else {
+        showAlert('Saved to Drive: ' + folderPath,'success');
+      }
+    } else { throw new Error('No response from Drive'); }
+  } catch(e) {
+    showAlert('Drive save error: ' + e.message,'error');
+  } finally {
+    if (driveBtn) { driveBtn.disabled = false; driveBtn.innerHTML = origLabel; }
+  }
+}
+
+// ══════════════════════════════════════════
+// SAVE CARF POLICY TO GOOGLE DRIVE
+// ══════════════════════════════════════════
+async function saveCARFToDrive(safeId, docTitle, polNum) {
+  var key = getApiKey();
+  if (!key) { showAlert('Please enter your Anthropic API key to save to Drive.','error'); return; }
+  var el = document.getElementById(safeId);
+  if (!el || !(el.innerText || el.textContent).trim()) { showAlert('Nothing to save yet.','error'); return; }
+  var content = el.innerText || el.textContent;
+
+  var prof = getCARFProfile();
+  var clientName = prof.org || (document.getElementById('activeClient') || {}).value || '';
+  clientName = clientName.trim();
+  if (!clientName) { clientName = window.prompt('Enter client / org name for Drive folder:') || 'General'; }
+
+  var folderPath = 'ESA AI Toolkit/CARF Policies/' + clientName;
+  var fullTitle = 'CARF Policy ' + polNum + ': ' + docTitle + ' - ' + clientName + ' (' + new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'}) + ')';
+
+  var driveBtn = el.closest('.carf-policy-out') ? el.closest('.carf-policy-out').querySelector('button[onclick*="saveCARFToDrive"]') : null;
+  var origLabel = driveBtn ? driveBtn.innerHTML : '';
+  if (driveBtn) { driveBtn.disabled = true; driveBtn.innerHTML = '...'; }
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: 'Save a Google Doc using these steps:\n1. Create the folder path "' + folderPath + '" in Google Drive (create any missing parent folders)\n2. Create a new Google Doc titled "' + fullTitle + '" inside that folder\n3. Write this CARF policy document content into it:\n\n' + content }],
+        mcp_servers: [{ type: 'url', url: 'https://drive.mcp.claude.com/mcp', name: 'google-drive' }]
+      })
+    });
+    var data = await resp.json();
+    if (data.content && data.content.length > 0) {
+      savedCount++;
+      document.getElementById('savedCount').textContent = savedCount;
+      var responseText = (data.content||[]).filter(function(b){return b.type==='text';}).map(function(b){return b.text;}).join('');
+      var linkMatch = responseText.match(/https:\/\/docs\.google\.com\/[^\s"')>]+/);
+      if (linkMatch) {
+        showAlert('CARF policy saved to Drive: <em>' + folderPath + '</em> &nbsp;<a href="'+linkMatch[0]+'" target="_blank" style="color:#166534;font-weight:700;text-decoration:underline;">Open &rarr;</a>','success');
+      } else {
+        showAlert('CARF policy saved to Drive: ' + folderPath,'success');
+      }
+    } else { throw new Error('No response from Drive'); }
+  } catch(e) {
+    showAlert('Drive save error: ' + e.message,'error');
+  } finally {
+    if (driveBtn) { driveBtn.disabled = false; driveBtn.innerHTML = origLabel; }
+  }
+}
+
+// ══════════════════════════════════════════
+// ACTIVE CLIENT
+// ══════════════════════════════════════════
+function saveActiveClient() {
+  var val = (document.getElementById('activeClient') || {}).value || '';
+  localStorage.setItem('esa_active_client', val.trim());
+}
+
+// ══════════════════════════════════════════
+// PDF HEADER PREFERENCES
+// ══════════════════════════════════════════
+var _pdfHeaderStyle = 'esa'; // 'esa' | 'client'
+
+function setPDFHeader(style) {
+  _pdfHeaderStyle = style;
+  var esaBtn = document.getElementById('hdr-esa');
+  var clientBtn = document.getElementById('hdr-client');
+  var taglineWrap = document.getElementById('clientTaglineWrap');
+  if (style === 'esa') {
+    esaBtn.style.background = '#c8a951'; esaBtn.style.color = '#fff';
+    clientBtn.style.background = 'rgba(255,255,255,.1)'; clientBtn.style.color = 'rgba(255,255,255,.6)';
+    taglineWrap.style.display = 'none';
+  } else {
+    clientBtn.style.background = '#c8a951'; clientBtn.style.color = '#fff';
+    esaBtn.style.background = 'rgba(255,255,255,.1)'; esaBtn.style.color = 'rgba(255,255,255,.6)';
+    taglineWrap.style.display = 'flex';
+  }
+  savePDFPrefs();
+}
+
+function savePDFPrefs() {
+  localStorage.setItem('esa_pdf_header', _pdfHeaderStyle);
+  var tl = (document.getElementById('clientTagline') || {}).value || '';
+  localStorage.setItem('esa_pdf_tagline', tl);
+}
+
+function getPDFHeaderConfig() {
+  var clientName = ((document.getElementById('activeClient') || {}).value || '').trim();
+  var tagline = ((document.getElementById('clientTagline') || {}).value || '').trim();
+  return {
+    style: _pdfHeaderStyle,
+    clientName: clientName,
+    tagline: tagline
+  };
+}
+
+function loadPDFPrefs() {
+  var style = localStorage.getItem('esa_pdf_header') || 'esa';
+  var tagline = localStorage.getItem('esa_pdf_tagline') || '';
+  _pdfHeaderStyle = style;
+  setPDFHeader(style);
+  var tl = document.getElementById('clientTagline');
+  if (tl && tagline) tl.value = tagline;
+}
+
+// ══════════════════════════════════════════
+// PDF: PRINT TO PDF
+// ══════════════════════════════════════════
+function printToPDF(bodyId, label) {
+  var el = document.getElementById(bodyId);
+  if (!el || !(el.innerText||el.textContent).trim()) { showAlert('Generate content first.','error'); return; }
+  var hdr = getPDFHeaderConfig();
+  var isESA = (hdr.style === 'esa');
+  var headerBlock = isESA
+    ? '<div style="background:#1a3a5c;color:#fff;padding:1.25rem 2rem;">'
+        +'<div style="color:#c8a951;font-size:20px;font-weight:700;margin-bottom:5px;">ESA</div>'
+        +'<div style="font-size:13px;font-weight:700;">Ed Solutions Alliance | AI Productivity Toolkit</div>'
+        +'<div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px;">Dr. Kelly M. Walton, EdD &middot; Principal Partner &middot; From Chaos to Clarity. From Mission to Movement.</div>'
+        +'<div style="height:4px;background:#c8a951;margin:10px -2rem -1.25rem;"></div></div>'
+    : '<div style="background:#1e2430;color:#fff;padding:1.5rem 2rem;">'
+        +'<div style="font-size:22px;font-weight:700;margin-bottom:'+(hdr.tagline?'4px':'0')+';">'+hdr.clientName+'</div>'
+        +(hdr.tagline ? '<div style="font-size:12px;color:rgba(255,255,255,.65);">'+hdr.tagline+'</div>' : '')
+        +'<div style="height:4px;background:#c8a951;margin:10px -2rem -1.5rem;"></div></div>';
+  var metaLine = isESA && hdr.clientName ? 'Client: '+hdr.clientName+' &middot; ' : '';
+  var footerLeft = isESA ? 'Ed Solutions Alliance &middot; kelly@solutionsall.com &middot; (404) 426-9241' : (hdr.clientName || '');
+  var win = window.open('','_blank','width=800,height=900');
+  win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>'+label+'</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet"/>'
+    +'<style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:"DM Sans",sans-serif;color:#1e2430;}'
+    +'.doc-title{font-size:17px;font-weight:700;color:#1a3a5c;padding:1.5rem 2rem 0.25rem;}'
+    +'.doc-meta{font-size:11px;color:#7a8499;padding:0 2rem 1rem;}'
+    +'.divider{border:none;border-top:1px solid #e2e6ed;margin:0 2rem 1.5rem;}'
+    +'.content{padding:0 2rem 2rem;}'
+    +'.out-section{margin-bottom:1.25rem;}'
+    +'.out-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:#1a3a5c;margin-bottom:6px;padding-bottom:5px;border-bottom:1.5px solid #c5d3ec;}'
+    +'.out-text{font-size:13px;line-height:1.85;color:#2d3748;white-space:pre-wrap;}'
+    +'.footer{border-top:1px solid #e2e6ed;margin:2rem;padding-top:.6rem;font-size:10px;color:#9aabb8;display:flex;justify-content:space-between;}'
+    +'@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}'
+    +'</style></head><body>'
+    + headerBlock
+    +'<div class="doc-title">'+label+'</div>'
+    +'<div class="doc-meta">'+metaLine+new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' &middot; Confidential Draft</div>'
+    +'<hr class="divider"/>'
+    +'<div class="content">'+el.innerHTML+'</div>'
+    +'<div class="footer"><span>'+footerLeft+'</span><span>Confidential Draft</span></div>'
+    +'</body></html>');
+  win.document.close();
+  setTimeout(function(){ win.focus(); win.print(); }, 600);
+}
+
+// ══════════════════════════════════════════
+// PDF: BRANDED ESA DOWNLOAD (jsPDF)
+// ══════════════════════════════════════════
+function downloadBrandedPDF(bodyId, label) {
+  var el = document.getElementById(bodyId);
+  if (!el || !(el.innerText||el.textContent).trim()) { showAlert('Generate content first.','error'); return; }
+  if (!window.jspdf) { showAlert('PDF library still loading — try again in a moment.','error'); return; }
+  var { jsPDF } = window.jspdf;
+  var pdf = new jsPDF({ orientation:'portrait', unit:'mm', format:'letter' });
+  var pW=216, pH=279, mg=15, cW=pW-mg*2;
+  var hdr = getPDFHeaderConfig();
+  var isESA = (hdr.style === 'esa');
+
+  // Header block
+  pdf.setFillColor(isESA?26:30, isESA?58:36, isESA?92:48);
+  pdf.rect(0,0,pW,isESA?32:28,'F');
+  pdf.setFillColor(200,169,81);
+  pdf.rect(0,isESA?32:28,pW,3,'F');
+
+  if (isESA) {
+    pdf.setTextColor(200,169,81); pdf.setFont('helvetica','bold'); pdf.setFontSize(15);
+    pdf.text('ESA',mg,13);
+    pdf.setTextColor(255,255,255); pdf.setFont('helvetica','bold'); pdf.setFontSize(10.5);
+    pdf.text('Ed Solutions Alliance | AI Productivity Toolkit',32,10);
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(8.5);
+    pdf.text('Dr. Kelly M. Walton, EdD · Principal Partner',32,17);
+    pdf.setTextColor(200,200,200); pdf.text('From Chaos to Clarity. From Mission to Movement.',32,24);
+  } else {
+    pdf.setTextColor(255,255,255); pdf.setFont('helvetica','bold');
+    var nameSize = hdr.clientName.length > 30 ? 13 : 16;
+    pdf.setFontSize(nameSize);
+    pdf.text(hdr.clientName || 'Client Document', mg, 14);
+    if (hdr.tagline) {
+      pdf.setFont('helvetica','normal'); pdf.setFontSize(8.5); pdf.setTextColor(210,215,225);
+      pdf.text(hdr.tagline, mg, 22);
+    }
+  }
+
+  // Title block
+  var titleY = isESA ? 44 : 40;
+  pdf.setTextColor(26,58,92); pdf.setFont('helvetica','bold'); pdf.setFontSize(14);
+  pdf.text(label, mg, titleY);
+  var metaY = titleY + 8;
+  if (isESA && hdr.clientName) {
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(9); pdf.setTextColor(100,120,150);
+    pdf.text('Client: '+hdr.clientName, mg, metaY); metaY += 7;
+  }
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(8); pdf.setTextColor(155,165,180);
+  pdf.text(new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' · Confidential Draft', mg, metaY);
+  pdf.setDrawColor(200,210,230); pdf.setLineWidth(0.3); pdf.line(mg,metaY+5,pW-mg,metaY+5);
+  var y = metaY + 12;
+
+  // Sections
+  var secs = el.querySelectorAll('.out-section');
+  if (secs.length > 0) {
+    secs.forEach(function(sec) {
+      var lbl=sec.querySelector('.out-label'), txt=sec.querySelector('.out-text');
+      if (lbl) {
+        if(y>pH-30){pdf.addPage();y=20;}
+        y+=3; pdf.setFont('helvetica','bold'); pdf.setFontSize(8.5); pdf.setTextColor(26,58,92);
+        pdf.text(lbl.textContent.trim(),mg,y);
+        pdf.setDrawColor(197,211,236); pdf.setLineWidth(0.4); pdf.line(mg,y+1.5,pW-mg,y+1.5);
+        y+=8;
+      }
+      if (txt) {
+        pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(45,55,72);
+        var lines=pdf.splitTextToSize(txt.textContent.trim(),cW);
+        lines.forEach(function(ln){
+          if(y>pH-20){pdf.addPage();y=20;}
+          pdf.text(ln,mg,y); y+=5.5;
+        }); y+=4;
+      }
+    });
+  } else {
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(45,55,72);
+    var lines=pdf.splitTextToSize((el.innerText||el.textContent).trim(),cW);
+    lines.forEach(function(ln){
+      if(y>pH-20){pdf.addPage();y=20;}
+      pdf.text(ln,mg,y); y+=5.5;
+    });
+  }
+
+  // Footer
+  var footerLeft = isESA ? 'Ed Solutions Alliance · kelly@solutionsall.com · (404) 426-9241 · Confidential Draft' : (hdr.clientName || '') + ' · Confidential Draft';
+  var n=pdf.internal.getNumberOfPages();
+  for(var i=1;i<=n;i++){
+    pdf.setPage(i);
+    pdf.setDrawColor(220,226,237); pdf.setLineWidth(0.3); pdf.line(mg,pH-12,pW-mg,pH-12);
+    pdf.setFontSize(7); pdf.setTextColor(160,170,185);
+    pdf.text(footerLeft,mg,pH-6);
+    pdf.text('Page '+i+' of '+n,pW-mg,pH-6,{align:'right'});
+  }
+  var suffix = isESA ? '_ESA_' : '_';
+  pdf.save(label.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ +/g,'_')+suffix+new Date().toISOString().split('T')[0]+'.pdf');
+}
+
+// ══════════════════════════════════════════
+// PDF: FILLABLE (pdf-lib)
+// ══════════════════════════════════════════
+async function downloadFillablePDF(bodyId, label) {
+  var el = document.getElementById(bodyId);
+  if (!el || !(el.innerText||el.textContent).trim()) { showAlert('Generate content first.','error'); return; }
+  if (!window.PDFLib) { showAlert('PDF library still loading — try again in a moment.','error'); return; }
+  var { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+  var pdfDoc = await PDFDocument.create();
+  var W=612, H=792, mg=40, cW=W-mg*2, lh=14;
+  var hFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+  var bFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
+  var hdr = getPDFHeaderConfig();
+  var isESA = (hdr.style === 'esa');
+
+  function newPage() {
+    var pg = pdfDoc.addPage([W,H]);
+    var hdrH = isESA ? 80 : (hdr.tagline ? 72 : 58);
+    pg.drawRectangle({x:0,y:H-hdrH,width:W,height:hdrH,color:isESA?rgb(0.102,0.227,0.361):rgb(0.118,0.141,0.188)});
+    pg.drawRectangle({x:0,y:H-hdrH-7,width:W,height:7,color:rgb(0.784,0.663,0.318)});
+    if (isESA) {
+      pg.drawText('ESA',{x:mg,y:H-28,font:hFont,size:18,color:rgb(0.784,0.663,0.318)});
+      pg.drawText('Ed Solutions Alliance | AI Productivity Toolkit',{x:mg+45,y:H-22,font:hFont,size:10.5,color:rgb(1,1,1)});
+      pg.drawText('Dr. Kelly M. Walton, EdD · Principal Partner · Confidential Draft',{x:mg+45,y:H-37,font:bFont,size:8.5,color:rgb(0.82,0.82,0.82)});
+    } else {
+      var nameSize = hdr.clientName.length > 30 ? 14 : 18;
+      pg.drawText(hdr.clientName || 'Client Document',{x:mg,y:H-(hdr.tagline?26:22),font:hFont,size:nameSize,color:rgb(1,1,1)});
+      if (hdr.tagline) pg.drawText(hdr.tagline,{x:mg,y:H-42,font:bFont,size:9,color:rgb(0.78,0.80,0.85)});
+    }
+    return pg;
+  }
+
+  var page = newPage();
+  var hdrH2 = isESA ? 80 : (hdr.tagline ? 72 : 58);
+  page.drawText(label,{x:mg,y:H-hdrH2-25,font:hFont,size:14,color:rgb(0.102,0.227,0.361)});
+  var metaY=H-hdrH2-44;
+  if(isESA && hdr.clientName){page.drawText('Client: '+hdr.clientName,{x:mg,y:metaY,font:bFont,size:9,color:rgb(0.4,0.47,0.58)});metaY-=14;}
+  page.drawText(new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})+' · Fillable Draft',{x:mg,y:metaY,font:bFont,size:8,color:rgb(0.6,0.65,0.7)});
+  page.drawLine({start:{x:mg,y:metaY-8},end:{x:W-mg,y:metaY-8},thickness:0.5,color:rgb(0.85,0.88,0.92)});
+  var curY=metaY-24;
+  var form=pdfDoc.getForm(), fieldCount=0;
+
+  function ensureSpace(needed) {
+    if(curY<needed){page=newPage();curY=H-100;}
+  }
+
+  var secs=el.querySelectorAll('.out-section');
+  if(secs.length>0){
+    for(var s=0;s<secs.length;s++){
+      var lEl=secs[s].querySelector('.out-label'), tEl=secs[s].querySelector('.out-text');
+      if(lEl){
+        ensureSpace(80); curY-=8;
+        page.drawText(lEl.textContent.trim(),{x:mg,y:curY,font:hFont,size:9,color:rgb(0.102,0.227,0.361)});
+        page.drawLine({start:{x:mg,y:curY-3},end:{x:W-mg,y:curY-3},thickness:0.5,color:rgb(0.77,0.83,0.93)});
+        curY-=14;
+      }
+      if(tEl){
+        var raw=tEl.textContent.trim();
+        var parts=raw.split(/(\[REVISE[^\]]*\])/g);
+        for(var p=0;p<parts.length;p++){
+          var part=parts[p].trim(); if(!part)continue;
+          if(part.startsWith('[REVISE')){
+            ensureSpace(40); fieldCount++;
+            var hint=part.replace(/^\[REVISE\s*-*\s*/,'').replace(/\]$/,'').trim()||'Fill in required detail';
+            page.drawText(hint,{x:mg,y:curY,font:hFont,size:7.5,color:rgb(0.49,0.33,0.1)});
+            curY-=10;
+            var tf=form.createTextField('field_'+fieldCount);
+            tf.addToPage(page,{x:mg,y:curY-16,width:cW,height:18,borderWidth:1,borderColor:rgb(0.784,0.663,0.318)});
+            tf.setFontSize(9); curY-=26;
+          } else {
+            var words=part.split(' '), line='';
+            for(var w=0;w<words.length;w++){
+              var test=line+(line?' ':'')+words[w];
+              if(bFont.widthOfTextAtSize(test,9.5)>cW&&line){
+                ensureSpace(30); page.drawText(line,{x:mg,y:curY,font:bFont,size:9.5,color:rgb(0.18,0.21,0.28)});
+                curY-=lh; line=words[w];
+              } else { line=test; }
+            }
+            if(line){ ensureSpace(30); page.drawText(line,{x:mg,y:curY,font:bFont,size:9.5,color:rgb(0.18,0.21,0.28)}); curY-=lh; }
+          }
+        }
+        curY-=8;
+      }
+    }
+  }
+
+  // Signature block
+  ensureSpace(100); curY-=20;
+  page.drawText('SIGNATURE & APPROVAL',{x:mg,y:curY,font:hFont,size:8,color:rgb(0.102,0.227,0.361)});
+  page.drawLine({start:{x:mg,y:curY-4},end:{x:W-mg,y:curY-4},thickness:0.5,color:rgb(0.77,0.83,0.93)});
+  curY-=18;
+  var nameF=form.createTextField('sig_name');
+  nameF.addToPage(page,{x:mg,y:curY-18,width:230,height:18,borderWidth:1,borderColor:rgb(0.784,0.663,0.318)});
+  nameF.setText(''); nameF.setFontSize(9);
+  page.drawText('Printed Name & Title',{x:mg,y:curY-10,font:bFont,size:7.5,color:rgb(0.55,0.43,0.12)});
+  var dateF=form.createTextField('sig_date');
+  dateF.addToPage(page,{x:mg+250,y:curY-18,width:130,height:18,borderWidth:1,borderColor:rgb(0.784,0.663,0.318)});
+  dateF.setText(''); dateF.setFontSize(9);
+  page.drawText('Date',{x:mg+250,y:curY-10,font:bFont,size:7.5,color:rgb(0.55,0.43,0.12)});
+
+  // Footer all pages
+  var pages=pdfDoc.getPages(), tot=pages.length;
+  pages.forEach(function(pg,i){
+    pg.drawLine({start:{x:mg,y:26},end:{x:W-mg,y:26},thickness:0.3,color:rgb(0.87,0.89,0.93)});
+    pg.drawText('Ed Solutions Alliance · AI Toolkit · Confidential Draft',{x:mg,y:14,font:bFont,size:7,color:rgb(0.62,0.67,0.72)});
+    pg.drawText('Page '+(i+1)+' of '+tot,{x:W-80,y:14,font:bFont,size:7,color:rgb(0.62,0.67,0.72)});
+  });
+
+  var bytes=await pdfDoc.save();
+  var blob=new Blob([bytes],{type:'application/pdf'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a'); a.href=url;
+  a.download=label.replace(/[^a-zA-Z0-9 ]/g,'').replace(/ +/g,'_')+'_Fillable_'+new Date().toISOString().split('T')[0]+'.pdf';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ══════════════════════════════════════════
+// OUTPUT ACTIONS INJECTOR
+// ══════════════════════════════════════════
+var OUTPUT_CONFIGS = [
+  { bodyId:'grantBody',  label:'Grant Narrative',              folder:'Grant Narratives' },
+  { bodyId:'stratBody',  label:'Strategic Planning Document',  folder:'Strategic Planning' },
+  { bodyId:'commBody',   label:'Client Communication',         folder:'Client Communications' },
+  { bodyId:'impactBody', label:'Impact Report',                folder:'Impact Reports' },
+  { bodyId:'meetBody',   label:'Meeting Summary',              folder:'Meeting Summaries' },
+  { bodyId:'donorBody',  label:'Donor Communication',          folder:'Client Communications' },
+  { bodyId:'weeklyBody', label:'Weekly Brief', folder:'Weekly Briefs', noClient:true },
+  { bodyId:'rfpBody',    label:'Grant Fit Analysis',           folder:'Grant Intelligence' },
+  { bodyId:'searchBody', label:'Grant Search Results',         folder:'Grant Intelligence' },
+  { bodyId:'compBody',   label:'Competitive Positioning',      folder:'Grant Intelligence' }
+];
+
+function injectOutputActions() {
+  OUTPUT_CONFIGS.forEach(function(o) {
+    var bodyEl = document.getElementById(o.bodyId); if(!bodyEl) return;
+    var box = bodyEl.closest('.output-box'); if(!box) return;
+    // Remove any existing action rows
+    Array.from(box.children).forEach(function(ch){
+      if(ch !== bodyEl && ch.tagName==='DIV' && (ch.style.borderTop || ch.className==='output-action-row')) ch.remove();
+    });
+    var row = document.createElement('div');
+    row.className = 'output-action-row';
+    row.style.cssText = 'display:flex;gap:0.5rem;margin-top:1rem;padding-top:1rem;border-top:1px solid #dde2ee;flex-wrap:wrap;align-items:center;';
+    var b = o.bodyId, l = o.label.replace(/'/g,"\\'"), f = o.folder, nc = o.noClient ? ',true' : '';
+    row.innerHTML =
+      '<button class="btn-sec" style="font-size:12px;padding:.4rem .85rem;" onclick="copyOutputText(\''+b+'\')">📋 Copy</button>'
+      +'<button style="font-size:12px;padding:.4rem .85rem;background:#fff;border:1.5px solid #d5d9e2;border-radius:9px;color:#4a5568;font-weight:600;cursor:pointer;" onclick="printToPDF(\''+b+'\',\''+l+'\')">🖨 Print PDF</button>'
+      +'<button style="font-size:12px;padding:.4rem .85rem;background:#fff8ec;border:1.5px solid #c8a951;border-radius:9px;color:#7a5a10;font-weight:600;cursor:pointer;" onclick="downloadBrandedPDF(\''+b+'\',\''+l+'\')">⬇ ESA PDF</button>'
+      +'<button style="font-size:12px;padding:.4rem .85rem;background:#eef3ff;border:1.5px solid #6b8dd6;border-radius:9px;color:#1a3a5c;font-weight:600;cursor:pointer;" onclick="downloadFillablePDF(\''+b+'\',\''+l+'\')">📝 Fillable PDF</button>'
+      +'<button data-drive="'+b+'" style="font-size:12px;padding:.4rem .85rem;background:#eaf3e0;color:#2d5016;border:1.5px solid #b8d98a;border-radius:9px;font-weight:600;display:inline-flex;align-items:center;gap:4px;cursor:pointer;margin-left:auto;" onclick="saveToDrive(\''+b+'\',\''+l+'\',\''+f+'\''+nc+')">'
+        +'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Save to Drive'
+      +'</button>';
+    box.appendChild(row);
+  });
+}
+
+(function init() {
+  var stored = localStorage.getItem('esa_api_key');
+  if (stored) document.getElementById('apiKeyInput').value = stored;
+  var storedClient = localStorage.getItem('esa_active_client');
+  if (storedClient) { var ac = document.getElementById('activeClient'); if(ac) ac.value = storedClient; }
+  loadPDFPrefs();
+  updateApiStatus();
+  updateClientCount();
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('ci-start').value = today;
+  injectOutputActions();
+})();
+
+// ══ CARF STUDIO ══
+// ══════════════════════════════════════════════════════════════════
+// CARF ACCREDITATION STUDIO - Full JavaScript
+// Trained on: 2026 BH & CYS Standards Manuals + 100+ real policy docs
+// from ZION Foundation (A/B/D series) and YESS (F/GOV series)
+// ══════════════════════════════════════════════════════════════════
+
+var carfGenCount = 0;
+var carfChatHistory = [];
+
+// ── SECTION DATA ─────────────────────────────────────────────────────────────
+// Each section: { title, standard, description, docs[] }
+// Each doc: { id, polNum, title, standard, type, docType, description }
+// type: 'required' | 'optional'
+// docType: 'policy' | 'form' | 'plan' | 'template'
+
+var CARF_DATA = {
+  '1A': {
+    title: '1.A Leadership',
+    standard: 'CARF Standard 1.A.1–1.A.9',
+    description: 'Leadership structure, corporate responsibility, ethical codes of conduct, AI use policies, corporate compliance program, and fundraising procedures. These are required for ALL organizations seeking CARF accreditation.',
+    docs: [
+      { id:'1A-1', polNum:'A.1', title:'Organizational Philosophy & Structure', standard:'1.A.1, 1.A.3', type:'required', docType:'policy', desc:'Documents the leadership structure (org chart reference), responsibilities at each level, mission statement, vision statement, values, and organizational direction. Identifies how leadership guides the organization.' },
+      { id:'1A-2', polNum:'A.2', title:'Policy Development, Review & Approval', standard:'1.A.3.k', type:'required', docType:'policy', desc:'Establishes the process for developing, reviewing (minimum annually), approving, and distributing all operational policies and procedures. Identifies who has authority to approve policies.' },
+      { id:'1A-3', polNum:'A.3', title:'Code of Ethical Conduct', standard:'1.A.6.a, 1.A.6.b', type:'required', docType:'policy', desc:'Written code of ethical conduct for employees, volunteers, and students. Includes no-reprisal reporting policy, investigation procedures for ethics violations, and education requirements. Addresses professional conduct with clients, confidentiality, workplace conduct, and conflict of interest.' },
+      { id:'1A-4', polNum:'A.4', title:'Corporate Compliance Program', standard:'1.A.7', type:'required', docType:'policy', desc:'Comprehensive compliance program with a designated Corporate Compliance Officer (CCO). Includes annual work plan, internal auditing, fraud/waste/abuse reporting mechanisms, and exclusion screening. Aligns with CMS guidelines and Section 6401 of the ACA.' },
+      { id:'1A-5', polNum:'A.5', title:'Artificial Intelligence (AI) Use Policy', standard:'1.A.5', type:'required', docType:'policy', desc:'Policies and written procedures on the use of AI tools. Includes human oversight requirements, final decision-making authority retained by direct service staff, review/validation of AI outputs, continuous monitoring for bias, incident reporting for AI adverse events, and staff training.' },
+      { id:'1A-6', polNum:'A.6', title:'Fundraising Procedures', standard:'1.A.9', type:'optional', docType:'policy', desc:'Written procedures for fundraising activities, donor engagement, assignment of fundraising authority, and fiscal transparency regarding use of donated funds. Required only if the organization conducts fundraising activities.' }
+    ]
+  },
+  '1B': {
+    title: '1.B Governance (Optional)',
+    standard: 'CARF Standard 1.B.1–1.B.6',
+    description: 'Board of Directors governance policies. These are OPTIONAL under CARF but REQUIRED if the organization has a governing board. Covers board structure, member selection, orientation, evaluation, executive oversight, compensation, and conflict of interest.',
+    docs: [
+      { id:'1B-1', polNum:'GOV.1', title:'Board Approach to Governance', standard:'1.B.2', type:'optional', docType:'policy', desc:'Establishes the board\'s governance model and strategic leadership approach. Defines the board\'s role vs. CEO operational authority. Articulates how the board directs, controls, and monitors the organization.' },
+      { id:'1B-2', polNum:'GOV.2', title:'Board Role Descriptions', standard:'1.B.2', type:'optional', docType:'policy', desc:'Written role descriptions for board officers (Chair, Vice Chair, Secretary, Treasurer) and directors. Defines responsibilities, time commitments, and expectations.' },
+      { id:'1B-3', polNum:'GOV.3', title:'Board Selection & Recruitment', standard:'1.B.2', type:'optional', docType:'policy', desc:'Policies governing how board members are recruited, nominated, and selected. Addresses diversity of representation, terms of service, and qualifications.' },
+      { id:'1B-4', polNum:'GOV.4', title:'Board Member Orientation', standard:'1.B.2', type:'optional', docType:'policy', desc:'Written orientation process for new board members covering governance responsibilities, organizational mission/programs, financial oversight expectations, and governance policies.' },
+      { id:'1B-5', polNum:'GOV.5', title:'Board Evaluation Policy', standard:'1.B.2', type:'optional', docType:'policy', desc:'Process for annual self-evaluation of the board\'s performance as a governing body. Includes evaluation criteria, process, and action planning for improvement.' },
+      { id:'1B-6', polNum:'GOV.6', title:'Director Conflict of Interest', standard:'1.B.2', type:'optional', docType:'policy', desc:'Requires disclosure of all real, potential, or perceived conflicts of interest by directors. Defines conflict of interest, disclosure procedures, recusal requirements, and consequences for non-compliance.' },
+      { id:'1B-7', polNum:'GOV.7', title:'Director Code of Conduct', standard:'1.B.2', type:'optional', docType:'policy', desc:'Written code of conduct for board members addressing ethical obligations, confidentiality, use of organizational resources, public representation, and accountability.' },
+      { id:'1B-8', polNum:'GOV.8', title:'Board Compensation & Expense Reimbursement', standard:'1.B.6', type:'optional', docType:'policy', desc:'Addresses director compensation (typically none for nonprofits) and expense reimbursement procedures for board-related activities.' },
+      { id:'1B-9', polNum:'GOV.11', title:'CEO Recruitment & Orientation', standard:'1.B.5', type:'optional', docType:'policy', desc:'Board-level policy governing recruitment, selection, and orientation of the Chief Executive Officer. Addresses hiring process, onboarding responsibilities, and initial performance expectations.' },
+      { id:'1B-10', polNum:'GOV.12', title:'Delegation of Authority to the CEO', standard:'1.B.5', type:'optional', docType:'policy', desc:'Defines the scope of operational authority delegated by the board to the CEO. Distinguishes board policy-setting from CEO operational authority.' },
+      { id:'1B-11', polNum:'GOV.13', title:'Executive Limitations', standard:'1.B.5', type:'optional', docType:'policy', desc:'Defines the limits of CEO authority — what the CEO cannot do without board approval. Covers financial limits, personnel decisions, and other protected areas.' },
+      { id:'1B-12', polNum:'GOV.14', title:'CEO Performance Monitoring', standard:'1.B.5', type:'optional', docType:'policy', desc:'Written process for annual review of CEO performance including evaluation criteria, review process, timeline, and who conducts the review.' },
+      { id:'1B-13', polNum:'GOV.15', title:'CEO Compensation & Benefits', standard:'1.B.6', type:'optional', docType:'policy', desc:'Governance policy addressing how CEO compensation is determined, approved, and reviewed. Includes comparability review requirements.' },
+      { id:'1B-14', polNum:'GOV.16', title:'CEO Succession & Continuity', standard:'1.B.5', type:'optional', docType:'policy', desc:'Succession plan for CEO transitions. Designates interim authority, ensures knowledge transfer, and addresses both planned and unplanned succession scenarios.' },
+      { id:'1B-15', polNum:'GOV.18', title:'Board Composition, Meetings & Committees', standard:'1.B.2', type:'optional', docType:'policy', desc:'Defines board size, composition requirements, meeting frequency and quorum, committee structure, and decision-making procedures.' },
+      { id:'1B-16', polNum:'GOV.19', title:'Board Development & Training', standard:'1.B.2', type:'optional', docType:'policy', desc:'Ongoing education and development plan for board members including training topics, frequency, and how governance knowledge is kept current.' }
+    ]
+  },
+  '1C': {
+    title: '1.C Strategic Planning',
+    standard: 'CARF Standard 1.C.1–1.C.4',
+    description: 'Organizations must have a documented strategic plan that is developed with stakeholder input, sets measurable goals, and is regularly reviewed. This is a required written document.',
+    docs: [
+      { id:'1C-1', polNum:'C.1', title:'Strategic Planning Policy', standard:'1.C.1', type:'required', docType:'policy', desc:'Policy establishing the organization\'s approach to strategic planning, including who leads the process, how stakeholders are engaged, and how often the plan is reviewed and updated.' },
+      { id:'1C-2', polNum:'C.2', title:'Organizational Strategic Plan', standard:'1.C.2.b, 1.C.2.c', type:'required', docType:'plan', desc:'The written strategic plan itself. Must include: mission/vision alignment, environmental assessment (SWOT or similar), strategic priorities, measurable goals and objectives, timelines, responsible parties, and review schedule. Must address at least a 3-year horizon.' }
+    ]
+  },
+  '1D': {
+    title: '1.D Input from Persons Served & Stakeholders',
+    standard: 'CARF Standard 1.D.1–1.D.3',
+    description: 'Organizations must systematically gather input from persons served and other stakeholders to guide service delivery and organizational planning.',
+    docs: [
+      { id:'1D-1', polNum:'D.1S', title:'Stakeholder Input & Feedback Policy', standard:'1.D.1, 1.D.2', type:'required', docType:'policy', desc:'Policy describing how the organization systematically gathers, reviews, and responds to input from persons served, families, funders, referral sources, and community stakeholders. Includes methods (surveys, focus groups, meetings) and frequency.' }
+    ]
+  },
+  '1E': {
+    title: '1.E Legal Requirements',
+    standard: 'CARF Standard 1.E.1–1.E.3',
+    description: 'Written procedures for responding to legal actions and for managing organizational records. Both are REQUIRED written documents.',
+    docs: [
+      { id:'1E-1', polNum:'A.4', title:'Investigations & Response to Legal Actions', standard:'1.E.2', type:'required', docType:'policy', desc:'Written procedures guiding personnel in responding to subpoenas, court orders, search warrants, investigations, and other legal actions. Addresses notification of ED/CEO, seeking legal counsel, handling of client records, and staff support.' },
+      { id:'1E-2', polNum:'A.5', title:'Records Management Policy', standard:'1.E.3', type:'required', docType:'policy', desc:'Comprehensive records management policy covering administrative, personnel, and client records. Addresses storage security, back-up procedures, retention schedules, access controls, and disposal of records in compliance with state law and CARF standards.' },
+      { id:'1E-3', polNum:'A.3P', title:'Privacy Officer Policy', standard:'1.F.3', type:'required', docType:'policy', desc:'Designates a Privacy Officer responsible for HIPAA/HITECH compliance, privacy policy maintenance, staff training on privacy, and response to individual privacy requests. Includes Business Associate Agreement (BAA) management.' }
+    ]
+  },
+  '1F': {
+    title: '1.F Financial Planning & Management',
+    standard: 'CARF Standard 1.F.1–1.F.9',
+    description: 'Financial policies, budgeting, internal controls, audit requirements, and fiscal solvency. Multiple written documents are required.',
+    docs: [
+      { id:'1F-1', polNum:'F.1', title:'Fiscal Policies & Internal Controls', standard:'1.F.5.a', type:'required', docType:'policy', desc:'Written fiscal policies and procedures including internal control practices. Covers authorization levels, segregation of duties, check signing authority, purchasing procedures, expense reimbursement, cash handling, and financial reporting.' },
+      { id:'1F-2', polNum:'F.2', title:'Annual Budget Policy & Process', standard:'1.F.2.c', type:'required', docType:'policy', desc:'Policy governing the annual budget development process, approval authority, monitoring, and amendment procedures. Budget documents must show reasonable projections of revenues, expenses, and capital expenditures and be approved by the identified authority.' },
+      { id:'1F-3', polNum:'F.3', title:'Financial Solvency & Remediation Plan', standard:'1.F.4.d', type:'optional', docType:'plan', desc:'Required only if the organization is experiencing financial challenges. Written plan outlining steps to address financial solvency concerns, including timeline, responsible parties, and monitoring process.' }
+    ]
+  },
+  '1G': {
+    title: '1.G Risk Management',
+    standard: 'CARF Standard 1.G.1–1.G.5',
+    description: 'Organizations must have a written risk management plan, media/social media procedures, technology policies, and documented reviews of contracted services.',
+    docs: [
+      { id:'1G-1', polNum:'D.12', title:'Risk Assessment & Management Plan', standard:'1.G.1.a', type:'required', docType:'plan', desc:'Written risk management plan that identifies organizational risks across program, financial, legal, reputational, and operational domains. Includes risk assessment methodology, mitigation strategies, monitoring, and annual review process.' },
+      { id:'1G-2', polNum:'G.2', title:'Media Relations & Social Media Policy', standard:'1.G.3', type:'required', docType:'policy', desc:'Written procedures for managing media inquiries, organizational communications, and use of social media. Addresses who is authorized to speak publicly, confidentiality in social media, and crisis communications.' },
+      { id:'1G-3', polNum:'G.3', title:'Technology & Data Use Policy', standard:'1.G.4', type:'required', docType:'policy', desc:'Policies related to the organization\'s use of technology and data. Covers acceptable use of technology, data security, access controls, password requirements, data breach response, and technology-related risk management.' }
+    ]
+  },
+  '1H': {
+    title: '1.H Health & Safety',
+    standard: 'CARF Standard 1.H.1–1.H.16',
+    description: 'One of the most document-intensive sections. Requires written procedures for safety, emergencies, critical incidents, infections, hazardous materials, and transportation. All are REQUIRED.',
+    docs: [
+      { id:'1H-1', polNum:'D.1', title:'Health & Safety Training Policy', standard:'1.H.2, 1.H.4', type:'required', docType:'policy', desc:'Policy establishing health and safety training requirements for all personnel at orientation and at least annually. Identifies required training topics, documentation requirements, and competency verification.' },
+      { id:'1H-2', polNum:'D.2', title:'Emergency Procedures Policy', standard:'1.H.5', type:'required', docType:'policy', desc:'Written emergency and evacuation procedures covering: medical emergencies, fire, natural disasters, utility failures, violent/threatening situations, bomb threats, and active shooter. Includes evacuation plans, shelter-in-place, and staff communication protocols.' },
+      { id:'1H-3', polNum:'D.3', title:'Facility Inspections Policy', standard:'1.H.2', type:'required', docType:'policy', desc:'Written procedures for regular facility safety inspections. Defines inspection frequency, scope, documentation requirements, and corrective action process.' },
+      { id:'1H-4', polNum:'D.11', title:'Critical Incident Reporting Policy', standard:'1.H.10, 1.H.11', type:'required', docType:'policy', desc:'Policy defining critical incidents, staff reporting responsibilities, documentation requirements, supervisory review, mandatory external reporting, and annual trend analysis. Includes definitions of reportable incidents.' },
+      { id:'1H-5', polNum:'D.9', title:'Infection Control Policy', standard:'1.H.12', type:'required', docType:'policy', desc:'Written procedures for preventing and responding to infections and communicable diseases. Covers standard precautions, hand hygiene, exposure response, and communicable disease protocols.' },
+      { id:'1H-6', polNum:'D.10', title:'Handling & Storage of Hazardous Materials', standard:'1.H.16', type:'required', docType:'policy', desc:'Written procedures for safe handling, storage, labeling, and disposal of hazardous materials including cleaning products, medications, and biological waste. Includes MSDS/SDS requirements and spill response.' },
+      { id:'1H-7', polNum:'D.4', title:'Client Transport Policy', standard:'1.H.13.h, 1.H.13.l', type:'required', docType:'policy', desc:'Written procedures for transporting persons served. Covers vehicle safety requirements, driver qualifications, emergency procedures during transport, documentation, and contracted transportation reviews.' },
+      { id:'1H-8', polNum:'D.6', title:'Safety in the Community Policy', standard:'1.H.8', type:'required', docType:'policy', desc:'Written procedures addressing safety when services are provided in homes or community settings not owned/controlled by the organization. Includes pre-visit safety assessments and protocols for unsafe environments.' },
+      { id:'1H-9', polNum:'D.8', title:'Medications Policy', standard:'1.H — Medication Safety', type:'required', docType:'policy', desc:'Policy governing medication management, administration scope, medication error reporting, and staff training on medication safety as applicable to the program.' }
+    ]
+  },
+  '1I': {
+    title: '1.I Workforce Development & Management',
+    standard: 'CARF Standard 1.I.1–1.I.13',
+    description: 'Comprehensive HR requirements. Multiple written policies, job descriptions, competency documentation, and performance management tools required.',
+    docs: [
+      { id:'1I-1', polNum:'B.1', title:'Posting & Recruitment Policy', standard:'1.I.7.d.(1)', type:'required', docType:'policy', desc:'Policy ensuring fair, transparent, and non-discriminatory recruitment. Covers job posting process, merit-based selection, qualifications assessment, reference checks, and equitable hiring practices.' },
+      { id:'1I-2', polNum:'B.2', title:'Background & Credential Verification', standard:'1.I.5', type:'required', docType:'policy', desc:'Written procedures for background checks, criminal history, vulnerable sector checks, credential verification with primary sources, licensure verification, and motor vehicle record checks. Applies to employees, volunteers, and contractors.' },
+      { id:'1I-3', polNum:'B.3', title:'Employee Orientation & Onboarding', standard:'1.I.6', type:'required', docType:'policy', desc:'Policy ensuring all new employees receive comprehensive orientation including: mission/values, organizational structure, CARF accreditation overview, HR policies, Code of Ethical Conduct, position-specific duties, and compliance training.' },
+      { id:'1I-4', polNum:'B.7', title:'Job Descriptions Policy', standard:'1.I.4.b', type:'required', docType:'policy', desc:'Policy requiring written job descriptions for all positions. Establishes what must be included: qualifications, essential duties, competencies, reporting relationships, physical requirements, and required credentials.' },
+      { id:'1I-5', polNum:'B.8', title:'Staff Supervision & Performance Management', standard:'1.I.9', type:'required', docType:'policy', desc:'Written procedures for regular supervision meetings, performance appraisals, introductory period reviews, and ongoing performance management. Defines frequency, documentation requirements, and process for addressing performance concerns.' },
+      { id:'1I-6', polNum:'B.9', title:'Employee Development & Advancement', standard:'1.I.7', type:'required', docType:'policy', desc:'Policy supporting ongoing staff learning, professional development, training access, continuing education, and internal advancement opportunities.' },
+      { id:'1I-7', polNum:'B.13', title:'Discipline Policy', standard:'1.I.10', type:'required', docType:'policy', desc:'Progressive discipline procedures including verbal warning, written warning, performance improvement plan, suspension, and termination. Covers documentation requirements and employee rights during the process.' },
+      { id:'1I-8', polNum:'B.14', title:'Termination of Employment Policy', standard:'1.I.10', type:'required', docType:'policy', desc:'Policy governing voluntary resignation, involuntary termination, and reduction in force. Covers notice requirements, final pay, exit process, and system access revocation.' },
+      { id:'1I-9', polNum:'B.11', title:'Non-Discrimination Policy', standard:'1.I.7.d', type:'required', docType:'policy', desc:'Policy prohibiting discrimination in all employment practices based on protected characteristics. Covers hiring, promotion, compensation, training, and working conditions. References applicable federal and state law.' },
+      { id:'1I-10', polNum:'B.12', title:'Harassment & Abuse Prevention Policy', standard:'1.I.7.d', type:'required', docType:'policy', desc:'Written policy prohibiting workplace harassment, sexual harassment, and abuse. Includes definitions, examples, reporting procedures, investigation process, and no-retaliation protections.' },
+      { id:'1I-11', polNum:'B.17', title:'Whistleblower Policy', standard:'1.A.6.b.(1)', type:'required', docType:'policy', desc:'No-reprisal policy protecting employees who report suspected fraud, waste, abuse, ethics violations, or compliance concerns. Defines protected disclosures, reporting channels, investigation process, and anti-retaliation protections.' },
+      { id:'1I-12', polNum:'B.18', title:'Privacy & Information Security Policy', standard:'1.G.4, 1.I.13', type:'required', docType:'policy', desc:'Policy governing protection of personal and organizational information. Covers data classification, access controls, password requirements, acceptable use, cybersecurity training, incident reporting, and HIPAA compliance.' },
+      { id:'1I-13', polNum:'B.20', title:'Employment Classification Policy', standard:'1.I.1', type:'required', docType:'policy', desc:'Policy defining employee classifications (full-time, part-time, exempt, non-exempt, contract) and applicable labor law requirements for each category.' }
+    ]
+  },
+  '1J': {
+    title: '1.J Rights of Persons Served',
+    standard: 'CARF Standard 1.J.1–1.J.4',
+    description: 'Written policies on the rights of persons served, complaint procedures, and documented complaint tracking and analysis are ALL REQUIRED.',
+    docs: [
+      { id:'1J-1', polNum:'F.8', title:'Client Rights Policy', standard:'1.J.1', type:'required', docType:'policy', desc:'Written policy articulating the rights and responsibilities of persons served. Must include rights related to: informed consent, self-determination, dignity and respect, confidentiality, complaint filing, cultural responsiveness, safe environment, and access to records. Must be communicated to all persons served.' },
+      { id:'1J-2', polNum:'F.9', title:'Complaint & Appeal Policy', standard:'1.J.3.a, 1.J.3.b', type:'required', docType:'policy', desc:'Written policy and procedure for persons served to file formal complaints and appeals. Must include: how to file, timelines for response, escalation process, external complaint resources, and no-retaliation protections. Includes complaint form.' },
+      { id:'1J-3', polNum:'F.9F', title:'Client Complaint Form', standard:'1.J.3.b', type:'required', docType:'form', desc:'Fillable complaint form for persons served to document formal complaints. Includes fields for: complainant information, description of concern, desired resolution, and date submitted.' }
+    ]
+  },
+  '1K': {
+    title: '1.K Accessibility',
+    standard: 'CARF Standard 1.K.1–1.K.3',
+    description: 'Organizations must develop a written accessibility plan addressing physical, communication, and programmatic barriers for persons served and personnel.',
+    docs: [
+      { id:'1K-1', polNum:'K.1', title:'Accessibility Plan', standard:'1.K.2.b', type:'required', docType:'plan', desc:'Written accessibility plan identifying barriers (physical, communication, cultural, financial) for persons served and personnel. Includes annual review of previous barriers, current year action plan with priority ratings, responsible parties, and timelines. Addresses diversity of persons served.' },
+      { id:'1K-2', polNum:'K.2', title:'Cultural Competency, Diversity & Inclusion Plan', standard:'1.K.2', type:'required', docType:'plan', desc:'Proactive plan addressing cultural and diversity needs across: recruitment/hiring, onboarding/training, service design, community engagement, and communications. Organized by diversity dimensions (race, ethnicity, age, gender, sexual orientation, language, etc.).' }
+    ]
+  },
+  '1L': {
+    title: '1.L Performance Measurement & Management',
+    standard: 'CARF Standard 1.L.1–1.L.10',
+    description: 'Organizations must have a written performance measurement and management plan with documented objectives and performance indicators across multiple domains.',
+    docs: [
+      { id:'1L-1', polNum:'L.1', title:'Performance Measurement & Management Plan', standard:'1.L.3.a', type:'required', docType:'plan', desc:'Written plan addressing all required elements: effectiveness indicators (outcomes for persons served), experience of services indicators, stakeholder feedback indicators, efficiency indicators, access indicators, and business function indicators. Includes data collection methods, reporting frequency, and responsible parties.' },
+      { id:'1L-2', polNum:'L.2', title:'Perpetual Planning Calendar', standard:'1.L.3', type:'required', docType:'template', desc:'Annual planning calendar tracking all CARF-required reviews, reporting deadlines, survey preparations, and organizational planning activities. Ensures ongoing conformance with CARF timelines.' }
+    ]
+  },
+  '1M': {
+    title: '1.M Performance Improvement',
+    standard: 'CARF Standard 1.M.1–1.M.2',
+    description: 'Documented analysis of service delivery and business function performance, with action plans to address improvements. Required to demonstrate ongoing quality improvement.',
+    docs: [
+      { id:'1M-1', polNum:'M.1', title:'Performance Improvement Policy', standard:'1.M.1', type:'required', docType:'policy', desc:'Policy establishing the organization\'s performance improvement process. Covers how data is analyzed, how improvement opportunities are identified, action plan development, implementation monitoring, and reporting to leadership and stakeholders.' },
+      { id:'1M-2', polNum:'M.2', title:'Annual Performance Improvement Report Template', standard:'1.M.1.a–f, 1.M.2.a–e', type:'required', docType:'template', desc:'Template for documenting annual analysis of service delivery performance indicators, identifying trends, and developing action plans for improvement.' }
+    ]
+  },
+  '2A': {
+    title: '2.A Program/Service Structure',
+    standard: 'CARF Standard 2.A.1–2.A.33',
+    description: 'General program standards required for ALL programs seeking CARF accreditation. Covers program description, scope of services, eligibility, crisis intervention, supervision, and behavioral interventions.',
+    docs: [
+      { id:'2A-1', polNum:'P.1', title:'Program Description / Delivered Services Manual', standard:'2.A.11', type:'required', docType:'plan', desc:'Written program description guiding service delivery. Covers: mission/vision, program objectives, service delivery philosophy, program location and geographic area, population served, hours/frequency, funding sources, eligibility criteria, entry criteria, exit criteria, service delivery process, staff descriptions, and rules/guidelines.' },
+      { id:'2A-2', polNum:'P.2', title:'Scope of Services Documentation', standard:'2.A.1.a', type:'required', docType:'policy', desc:'Documentation of the full scope of services offered by the program, including services provided directly and services arranged through referral or contract.' },
+      { id:'2A-3', polNum:'F.3', title:'Client Orientation Policy', standard:'2.B.8', type:'required', docType:'policy', desc:'Written procedures ensuring all persons served receive orientation to the program upon admission. Covers: program rules, rights and responsibilities, complaint procedures, confidentiality, safety procedures, and program expectations.' },
+      { id:'2A-4', polNum:'F.11', title:'Positive Pro-Social Interventions Policy', standard:'2.A.13', type:'required', docType:'policy', desc:'Policies and written procedures for positive, strengths-based approaches to behavioral interventions. Defines the organization\'s philosophy toward behavioral support, trauma-informed approaches, and de-escalation techniques.' },
+      { id:'2A-5', polNum:'F.12', title:'Response to Unsafe Behaviors Policy', standard:'2.A.16', type:'required', docType:'policy', desc:'Policy identifying how the program will respond to unsafe behaviors of persons served. Addresses de-escalation, seclusion and restraint use (if applicable), crisis response, and safety planning.' },
+      { id:'2A-6', polNum:'F.10', title:'Clinical Supervision Policy', standard:'2.A.25', type:'required', docType:'policy', desc:'Policy for clinical supervision of all direct service personnel. Defines supervision frequency, documentation requirements, supervisory qualifications, and case consultation processes.' },
+      { id:'2A-7', polNum:'F.13', title:'Crisis Intervention Policy', standard:'2.A.20', type:'required', docType:'policy', desc:'Written procedures for crisis intervention. Covers: identifying a crisis, immediate response, de-escalation, connecting to emergency services, 988/crisis line protocols, documentation, and post-crisis follow-up. Trauma-informed approach required.' },
+      { id:'2A-8', polNum:'F.14', title:'Searches & Handling of Contraband', standard:'2.A.27, 3.O.10', type:'required', docType:'policy', desc:'Policies addressing handling of items brought into the program, contraband definition and response, and search procedures (if applicable). Addresses nicotine/vaping policies for all program locations and vehicles.' }
+    ]
+  },
+  '2B': {
+    title: '2.B Screening & Access to Services',
+    standard: 'CARF Standard 2.B.1–2.B.14',
+    description: 'Written procedures for screening, intake, assessment, orientation, and waiting list management.',
+    docs: [
+      { id:'2B-1', polNum:'F.1', title:'Informed Consent Policy', standard:'2.B.3, 2.B.8', type:'required', docType:'policy', desc:'Policy ensuring all persons served receive free and informed consent to participate. Covers: informing about services/eligibility, written/verbal consent process, voluntary nature of services, right to withdraw, material change notification, and annual consent review for ongoing clients.' },
+      { id:'2B-2', polNum:'F.2', title:'Eligibility & Intake / Assessment Policy', standard:'2.B.3, 2.B.13, 2.B.14', type:'required', docType:'policy', desc:'Written procedures for screening, eligibility determination, intake processes, and assessment. Covers referral response timelines, eligibility criteria, screening process, assessment components, and documentation of screening and assessment results, including written interpretive summaries.' }
+    ]
+  },
+  '2C': {
+    title: '2.C Person-Centered Planning',
+    standard: 'CARF Standard 2.C.1–2.C.7',
+    description: 'Individualized, person-centered service planning with documented goals, timelines, and active participation of persons served.',
+    docs: [
+      { id:'2C-1', polNum:'P.3', title:'Person-Centered / Individualized Planning Policy', standard:'2.C.2, 2.C.3', type:'required', docType:'policy', desc:'Written procedures for the person-centered (or individualized) planning process. Covers: active participation of the person served, goal development process, timelines for creating/reviewing/modifying plans, integration of concurrent disorders or disabilities, and personal safety planning when risk is identified.' },
+      { id:'2C-2', polNum:'F.4', title:'Collaborative Decision-Making Policy', standard:'2.C.2', type:'required', docType:'policy', desc:'Policy ensuring persons served are active participants in all decisions about their services. Covers family/guardian involvement, cultural responsiveness in planning, and how the organization resolves disagreements in the planning process.' }
+    ]
+  },
+  '2D': {
+    title: '2.D Transition / Discharge',
+    standard: 'CARF Standard 2.D.1–2.D.6',
+    description: 'Written transition planning procedures, written transition plans, and written discharge summaries are ALL REQUIRED.',
+    docs: [
+      { id:'2D-1', polNum:'F.15', title:'Transition & Discharge Planning Policy', standard:'2.D.1, 2.D.3, 2.D.6', type:'required', docType:'policy', desc:'Written procedures addressing transition and discharge planning from point of admission. Covers: early transition planning, planned and unplanned discharge, written transition plans with identified supports, and written discharge summaries for all persons exiting services.' }
+    ]
+  },
+  '2E': {
+    title: '2.E Medication Use',
+    standard: 'CARF Standard 2.E.1–2.E.9',
+    description: 'Required for programs where medication services are within scope. Addresses documentation, training, administration procedures, and prescribing.',
+    docs: [
+      { id:'2E-1', polNum:'D.8', title:'Medications Policy', standard:'2.E.3, 2.E.6', type:'required', docType:'policy', desc:'Written procedures for medications physically controlled and/or administered by the program. Covers: scope of medication services, staff training and competency, documentation of all medications for each person served, administration procedures, error reporting, and storage requirements.' }
+    ]
+  },
+  '2F': {
+    title: '2.F Promoting Nonviolent Practices',
+    standard: 'CARF Standard 2.F.1–2.F.11',
+    description: 'Required written policies on seclusion and restraint — including a plan to eliminate their use. Required for all programs, even those that prohibit seclusion and restraint.',
+    docs: [
+      { id:'2F-1', polNum:'F.12b', title:'Seclusion & Restraint Policy', standard:'2.F.1, 2.F.4', type:'required', docType:'policy', desc:'Written policy on use of seclusion and restraint. For most community-based programs: prohibits all use of seclusion and restraint and describes de-escalation as the only intervention. For residential/inpatient programs: includes written procedures, authorization, documentation, and leadership review requirements.' },
+      { id:'2F-2', polNum:'F.12c', title:'Plan to Eliminate Seclusion & Restraint', standard:'2.F.3', type:'required', docType:'plan', desc:'Required even if the program does not use seclusion or restraint — in that case, the plan documents the organization\'s commitment to and methods for maintaining a restraint-free environment through de-escalation and positive behavioral supports.' }
+    ]
+  },
+  '2G': {
+    title: '2.G Records of the Persons Served',
+    standard: 'CARF Standard 2.G.1–2.G.5',
+    description: 'Policies regarding client record content, release of information, signature requirements, and records documentation standards.',
+    docs: [
+      { id:'2G-1', polNum:'F.6', title:'Confidentiality & Release of Information Policy', standard:'2.G.1', type:'required', docType:'policy', desc:'Policy governing the confidentiality of client records and procedures for authorizing and processing releases of information. Covers HIPAA compliance, mandatory reporting exceptions, and 42 CFR Part 2 requirements if applicable to substance use treatment records.' },
+      { id:'2G-2', polNum:'F.7', title:'Client File Access Policy', standard:'2.G.2, 2.G.4', type:'required', docType:'policy', desc:'Policy governing client access to their own records, staff access to client files, and requirements for individual client record content including required elements.' },
+      { id:'2G-3', polNum:'F.5', title:'Documenting Service Delivery Policy', standard:'2.G.5', type:'required', docType:'policy', desc:'Written procedures for documenting services delivered. Covers: timeliness standards for entries, required content of progress notes, supervisor review, electronic vs. paper records, and correction of errors in records.' },
+      { id:'2G-4', polNum:'F.16', title:'Client Documentation Storage Policy', standard:'2.G.2, 2.H.1', type:'required', docType:'policy', desc:'Policy governing secure storage of client records (electronic and paper), access controls, back-up procedures, retention schedules, and disposition of records at program closure or transfer.' }
+    ]
+  },
+  'PLANS': {
+    title: 'Planning Templates',
+    standard: 'Various CARF Standards',
+    description: 'Standalone planning documents and templates required by CARF. These are separate from narrative policies.',
+    docs: [
+      { id:'PL-1', polNum:'K.1', title:'Accessibility Plan Template', standard:'1.K.2.b', type:'required', docType:'plan', desc:'Annual plan identifying and addressing barriers to access. Includes: staff responsible, year, review of previous year\'s barriers (with progress updates), areas for improvement, and current year\'s action plan with barrier type, solution, priority, responsible party, and timeline.' },
+      { id:'PL-2', polNum:'K.2', title:'Cultural Competency, Diversity & Inclusion Plan', standard:'1.K.2', type:'required', docType:'plan', desc:'Annual plan addressing diversity dimensions (race, ethnicity, age, gender, sexual orientation, language, religion, socioeconomic status) across operational areas: recruitment, onboarding/training, service design, community engagement, and communications.' },
+      { id:'PL-3', polNum:'G.3T', title:'IT Technology Plan', standard:'1.G.4, 1.J.1', type:'required', docType:'plan', desc:'Organizational technology plan covering: IT strategy alignment with mission, current environment assessment, hardware/software inventory, cybersecurity measures, disaster recovery procedures, staff training plan, and technology improvement roadmap.' },
+      { id:'PL-4', polNum:'PC.1', title:'Perpetual Planning Calendar', standard:'1.L.3', type:'required', docType:'template', desc:'Ongoing organizational planning calendar tracking all required CARF reviews, annual analysis deadlines, training requirements, survey preparation milestones, board meeting schedule, and policy review schedule.' },
+      { id:'PL-5', polNum:'BD.1', title:'Annual Board Planning Calendar', standard:'1.B.2', type:'optional', docType:'template', desc:'Annual calendar for the Board of Directors covering: scheduled board meetings, committee meetings, CEO performance review, strategic plan review, budget approval, audit review, and board development activities.' }
+    ]
+  },
+  'FORMS': {
+    title: 'Forms & Checklists',
+    standard: 'Various CARF Standards',
+    description: 'Required fillable forms, logs, and checklists needed for day-to-day CARF conformance documentation.',
+    docs: [
+      { id:'FM-1', polNum:'D.11F', title:'Critical Incident Report Form', standard:'1.H.10', type:'required', docType:'form', desc:'Multi-section form for documenting critical incidents. Sections: incident details, witnesses, persons involved, incident type, narrative description, immediate actions taken, supervisor notification, external reporting, and follow-up plan.' },
+      { id:'FM-2', polNum:'D.2F', title:'Emergency Drill / Testing Form', standard:'1.H.7', type:'required', docType:'form', desc:'Documentation form for unannounced emergency drill tests. Records: drill type, date/time, location, participants, drill conduct narrative, strengths identified, areas for improvement, and corrective action plan.' },
+      { id:'FM-3', polNum:'D.3F', title:'Facility Self-Inspection Checklist', standard:'1.H.2', type:'required', docType:'form', desc:'Comprehensive safety inspection checklist for facility walk-throughs. Covers: entrances/exits, fire safety equipment, emergency exits, first aid supplies, hazardous materials storage, ADA accessibility, equipment condition, and general housekeeping.' },
+      { id:'FM-4', polNum:'D.6F', title:'Home / Community Visit Risk Assessment', standard:'1.H.8', type:'required', docType:'form', desc:'Pre-visit risk assessment for services delivered in client homes or community settings. Covers: location safety, known hazards, safety plan, communication protocol, and post-visit documentation.' },
+      { id:'FM-5', polNum:'B.8F', title:'Employee Performance Evaluation Form', standard:'1.I.9', type:'required', docType:'form', desc:'Annual/introductory period performance evaluation form. Sections: employee information, competency ratings, goal progress review, strengths, development areas, goals for next period, and signatures.' },
+      { id:'FM-6', polNum:'B.8P', title:'Employee Performance Improvement Plan (PIP)', standard:'1.I.9', type:'required', docType:'form', desc:'Structured performance improvement plan. Fields: staff name, position, period covered, performance goals (3), strategies for each goal, evaluative criteria, timeline, and signatures.' },
+      { id:'FM-7', polNum:'F.10F', title:'Clinical / Direct Service Supervision Log', standard:'2.A.26.a', type:'required', docType:'form', desc:'Documentation form for supervisory meetings with direct service staff. Records: date, supervisor, supervisee, cases discussed, direction provided, training needs identified, and signatures.' },
+      { id:'FM-8', polNum:'B.3F', title:'Employee Orientation Checklist', standard:'1.I.6', type:'required', docType:'form', desc:'Comprehensive new employee orientation checklist tracking: HR policies reviewed, CARF overview, program orientation, system access, required training completions, and signature of completion.' },
+      { id:'FM-9', polNum:'M.3F', title:'Annual Critical Incident Review Template', standard:'1.H.11', type:'required', docType:'template', desc:'Annual aggregate analysis template. Sections: list of all incidents with key data, trend/pattern analysis, follow-up on prior year recommendations, action plan for the coming year.' },
+      { id:'FM-10', polNum:'J.4F', title:'Annual Grievance & Complaint Review Template', standard:'1.J.4', type:'required', docType:'template', desc:'Annual aggregate complaint analysis template. Sections: list of all complaints with source/type/outcome, pattern analysis, action planning, and follow-up on prior year recommendations.' },
+      { id:'FM-11', polNum:'GOV.5F', title:'Board Self-Evaluation Form', standard:'1.B.2', type:'optional', docType:'form', desc:'Annual board performance self-assessment. Rating scales covering: strategic leadership, CEO oversight, financial governance, board composition/recruitment, meeting effectiveness, and individual director contribution.' },
+      { id:'FM-12', polNum:'GOV.DF', title:'Board of Directors Declaration / Acknowledgment', standard:'1.B.2', type:'optional', docType:'form', desc:'Annual declaration for board members confirming: they have read and agree to the board\'s code of conduct, conflict of interest policy, and governance policies.' }
+    ]
+  },
+  'CONSULT': {
+    title: 'AI CARF Consultant',
+    standard: 'All Standards',
+    description: 'Ask questions about CARF requirements, standard interpretations, survey preparation, or gap analysis. Trained on the 2026 BH and CYS Standards Manuals.',
+    docs: []
+  }
+};
+
+// ── SECTION LOADER ───────────────────────────────────────────────────────────
+function loadCARFSection(code, el) {
+  // Update nav active state
+  document.querySelectorAll('.carf-nav-item').forEach(function(n){ n.classList.remove('carf-active'); });
+  el.classList.add('carf-active');
+
+  var pane = document.getElementById('carf-pane');
+  var sec = CARF_DATA[code];
+  if (!sec) return;
+
+  if (code === 'CONSULT') {
+    renderCARFConsult(pane);
+    return;
+  }
+
+  var html = '<div class="card" style="border-left:4px solid #3a6b1a;">';
+  html += '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1rem;">';
+  html += '<div><div style="font-family:\'DM Serif Display\',serif;font-size:17px;color:#1a3a5c;">' + sec.title + '</div>';
+  html += '<div style="font-size:11.5px;color:#3a6b1a;font-weight:600;margin-top:3px;">' + sec.standard + '</div>';
+  html += '<div style="font-size:13px;color:#5e697a;margin-top:6px;line-height:1.6;">' + sec.description + '</div></div>';
+  html += '</div>';
+
+  if (sec.docs.length === 0) {
+    html += '<div style="text-align:center;padding:1.5rem;color:#9aabb8;font-size:13px;">Use the chat below to ask about this section.</div>';
+  } else {
+    var reqDocs = sec.docs.filter(function(d){ return d.type === 'required'; });
+    var optDocs = sec.docs.filter(function(d){ return d.type === 'optional'; });
+
+    if (reqDocs.length) {
+      html += '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#9b1c1c;margin-bottom:8px;">Required Documents (' + reqDocs.length + ')</div>';
+      reqDocs.forEach(function(doc) { html += renderDocRow(doc); });
+    }
+    if (optDocs.length) {
+      html += '<div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#1a3a5c;margin:12px 0 8px;">Optional / If Applicable (' + optDocs.length + ')</div>';
+      optDocs.forEach(function(doc) { html += renderDocRow(doc); });
+    }
+  }
+
+  html += '</div>';
+  pane.innerHTML = html;
+}
+
+function renderDocRow(doc) {
+  var typeIcon = doc.docType === 'policy' ? '📄' : doc.docType === 'form' ? '📋' : doc.docType === 'plan' ? '📊' : '📅';
+  var typeLabel = doc.docType.charAt(0).toUpperCase() + doc.docType.slice(1);
+  var reqChip = doc.type === 'required'
+    ? '<span class="carf-req-chip">REQUIRED</span>'
+    : '<span class="carf-opt-chip">OPTIONAL</span>';
+
+  return '<div class="carf-doc-row" id="row-' + doc.id + '">'
+    + '<div style="font-size:20px;flex-shrink:0;">' + typeIcon + '</div>'
+    + '<div style="flex:1;">'
+    + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">'
+    + reqChip
+    + '<span style="font-size:10.5px;font-weight:600;color:#7a8499;">Policy ' + doc.polNum + '</span>'
+    + '<span class="carf-std-chip">' + doc.standard + '</span>'
+    + '<span style="font-size:10.5px;background:#f1f4f9;color:#5e697a;padding:2px 7px;border-radius:99px;border:1px solid #e2e8f0;">' + typeLabel + '</span>'
+    + '</div>'
+    + '<div style="font-weight:700;font-size:13.5px;color:#1a3a5c;margin-bottom:3px;">' + doc.title + '</div>'
+    + '<div style="font-size:12.5px;color:#5e697a;line-height:1.55;margin-bottom:.65rem;">' + doc.desc + '</div>'
+    + '<button class="btn-primary" style="font-size:12px;padding:.45rem 1rem;background:#2d5016;" onclick="generateCARFDoc(\'' + doc.id + '\')">Generate with AI ✦</button>'
+    + '</div>'
+    + '</div>'
+    + '<div id="out-' + doc.id + '" style="display:none;"></div>';
+}
+
+// ── DOCUMENT GENERATOR ───────────────────────────────────────────────────────
+// ── CARF DOCUMENT GENERATION ENGINE (Enhanced) ──────────────────────────────
+
+function getCARFSystemPrompt(docType) {
+  var base = 'You are an expert CARF accreditation consultant and policy writer with deep expertise in the 2026 CARF Behavioral Health and Child and Youth Services Standards Manuals. You have written hundreds of survey-ready CARF compliance documents.\n\n';
+
+  if (docType === 'policy') {
+    return base + 'CRITICAL FORMAT RULES — follow exactly:\n\nReturn ONLY the document content. No preamble, no "Here is the policy", no markdown headers with #.\n\nUse this EXACT structure with these EXACT section labels in ALL CAPS followed by a colon:\n\nPURPOSE:\n[2-4 sentences explaining WHY this policy exists and what it ensures]\n\nPOLICY STATEMENT:\n[2-5 sentences stating the organizational commitment. Begin with the org name.]\n\nDEFINITIONS:\n[Only include if terms need defining. Format: Term: Definition. Omit entire section if not needed.]\n\nPROCEDURES:\n[Numbered and lettered procedures. Use format:\n1. Section Heading (bold-worthy)\na. Step detail\nb. Step detail\n\n2. Next Section\na. etc.]\n\n[REVISE --- notes] appear inline within procedures where the org must fill in specific details.\n\nWrite 600-1000 words of substantive procedural content. Be specific. Reference state laws by name. Include all steps a CARF surveyor would look for.';
+  }
+
+  if (docType === 'form') {
+    return base + 'Create a complete, fillable CARF compliance form. Return ONLY HTML content (no doctype, no html/body tags). Use clean table-based HTML with inline styles.\n\nForm structure:\n- Organization name header at top\n- Form title as h2\n- Info fields as a styled table (Name, Date, Program, Position, etc.)\n- Checkboxes using ☐ unicode character\n- Section headers in bold/dark background rows\n- Signature block at the bottom with horizontal lines\n- All tables should have border:1px solid #ccc, padding:6px\n\nMake it genuinely useful and complete — include ALL fields that a CARF surveyor would expect to see documented.';
+  }
+
+  if (docType === 'plan') {
+    return base + 'Create a complete planning document. Return ONLY the document content. No preamble.\n\nFor plans, use this structure:\n\nINTRODUCTION:\n[Purpose of the plan, scope, and who is responsible]\n\nPLANNING PERIOD:\n[Dates covered]\n\n[SECTION HEADERS in all caps appropriate to the plan type]\n\nFor plans requiring tables (accessibility plan, cultural competency plan): describe the table structure clearly as: TABLE: [column headers] | [row content]\n\nACTION PLANNING:\n[Specific actions, persons responsible, timelines]\n\nREVIEW & MONITORING:\n[How and when the plan will be reviewed]\n\nWrite 500-900 words of substantive content.';
+  }
+
+  if (docType === 'template') {
+    return base + 'Create a complete annual review template. Return ONLY HTML content (no doctype, no html/body tags). Use clean table-based HTML with inline styles.\n\nTemplate structure:\n- Organization header\n- Template title and review period\n- Instruction text in italics\n- Data collection tables with pre-defined columns\n- Analysis prompts as labeled text areas (describe as bordered boxes)\n- Action planning table\n- Signatures at bottom\n\nMake tables with headers, sufficient rows, and clear column labels. Include all analysis sections CARF surveyors expect.';
+  }
+
+  return base + 'Write a complete, professional CARF compliance document. Return only the document content.';
+}
+
+async function generateCARFDoc(docId) {
+  var key = getApiKey();
+  if (!key) { showAlert('Please enter your Anthropic API key in the bar above.','error'); return; }
+
+  var prof = getCARFProfile();
+  if (!prof.org) { showAlert('Please fill in the Organization Profile above before generating.','error'); return; }
+
+  // Find doc in CARF_DATA
+  var doc = null;
+  for (var sec in CARF_DATA) {
+    CARF_DATA[sec].docs.forEach(function(d){ if (d.id === docId) doc = d; });
+  }
+  if (!doc) return;
+
+  var row = document.getElementById('row-' + docId);
+  var outDiv = document.getElementById('out-' + docId);
+  var btn = row.querySelector('button');
+  var origBtnText = btn.innerHTML;
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Generating...';
+  row.classList.add('generating');
+
+  var systemPrompt = getCARFSystemPrompt(doc.docType);
+  var userPrompt = buildCARFPrompt(doc, prof);
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2500,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+
+    if (!resp.ok) {
+      var err = await resp.json();
+      throw new Error(err.error?.message || 'API error ' + resp.status);
+    }
+
+    var data = await resp.json();
+    var rawText = data.content[0].text;
+
+    carfGenCount++;
+    document.getElementById('carf-count').textContent = carfGenCount;
+    row.classList.remove('generating');
+    row.classList.add('generated');
+    btn.disabled = false;
+    btn.innerHTML = '↺ Regenerate';
+
+    outDiv.innerHTML = renderCARFPolicyOutput(rawText, doc, prof);
+    outDiv.style.display = 'block';
+    outDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch(e) {
+    showAlert('Error: ' + e.message, 'error');
+    btn.disabled = false;
+    btn.innerHTML = origBtnText;
+    row.classList.remove('generating');
+  }
+}
+
+function buildCARFPrompt(doc, prof) {
+  var today = new Date().toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  var docTypeLabel = { policy:'policy document', form:'fillable form', plan:'planning document', template:'annual review template' }[doc.docType] || 'document';
+
+  var prompt = 'Generate a complete, survey-ready CARF ' + docTypeLabel + '.\n\n';
+
+  prompt += 'DOCUMENT DETAILS:\n';
+  prompt += '- Title: ' + doc.title + '\n';
+  prompt += '- Policy Number: ' + doc.polNum + '\n';
+  prompt += '- CARF Standard(s): ' + doc.standard + '\n';
+  prompt += '- Document Type: ' + doc.docType + '\n';
+  prompt += '- Required/Optional: ' + doc.type + '\n\n';
+
+  prompt += 'ORGANIZATION:\n';
+  prompt += '- Name: ' + prof.org + '\n';
+  prompt += '- Executive Director: ' + prof.ed + (prof.title ? ', ' + prof.title : '') + '\n';
+  prompt += '- State: ' + (prof.state || 'not specified') + '\n';
+  prompt += '- City/Region: ' + (prof.city || 'not specified') + '\n';
+  prompt += '- Primary Funding: ' + (prof.fund || 'not specified') + '\n';
+  prompt += '- CARF Manual: ' + (prof.manual || 'BH') + '\n';
+  prompt += '- Program Type: ' + (prof.program || 'not specified') + '\n';
+  prompt += '- Population Served: ' + (prof.pop || 'not specified') + '\n\n';
+
+  prompt += 'WHAT THIS DOCUMENT MUST ADDRESS:\n' + doc.desc + '\n\n';
+
+  prompt += 'METADATA TO INCLUDE IN DOCUMENT HEADER:\n';
+  prompt += '- Policy Number: ' + doc.polNum + '\n';
+  prompt += '- Effective Date: July 1, 2025\n';
+  prompt += '- Last Reviewed: ' + today + '\n';
+  prompt += '- Approved By: ' + (prof.ed || '[Executive Director Name]') + (prof.title ? ', ' + prof.title : '') + '\n';
+  prompt += '- CARF Standard: ' + doc.standard + '\n\n';
+
+  prompt += 'INSTRUCTIONS:\n';
+  prompt += '1. Tailor all content specifically to ' + (prof.org || 'the organization') + ' and their ' + (prof.program || 'program') + ' serving ' + (prof.pop || 'persons served') + '\n';
+  if (prof.state) prompt += '2. Reference ' + prof.state + ' state laws, regulations, and agency requirements where applicable\n';
+  if (prof.fund) prompt += '3. Reference ' + prof.fund + ' contractual requirements where relevant to this document\n';
+  prompt += '4. Use [REVISE --- specific instruction] in brackets wherever the organization must fill in their own details\n';
+  prompt += '5. Write complete, substantive procedures — not bullet summaries. Include every step a CARF surveyor would look for\n';
+  prompt += '6. For forms: include all sections, fields, checkboxes, and signature blocks needed for actual use\n';
+  prompt += '7. For plans: include concrete action planning tables with responsibility and timeline columns\n';
+  prompt += '8. This document will go directly to a CARF survey team — make it specific, implementable, and comprehensive\n';
+
+  return prompt;
+}
+
+function renderCARFPolicyOutput(rawText, doc, prof) {
+  var isHtmlDoc = (doc.docType === 'form' || doc.docType === 'template');
+  var safeId = 'carf-doc-' + doc.id.replace(/[^a-z0-9]/gi, '-');
+
+  var html = '<div class="carf-policy-out" id="wrap-' + safeId + '">';
+
+  // ── Header bar ──────────────────────────────────────────────────────────────
+  html += '<div class="carf-policy-header-bar">';
+  html += '<div style="flex:1;">';
+  html += '<div style="font-family:\'DM Serif Display\',serif;font-size:16px;">' + doc.title + '</div>';
+  html += '<div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:3px;">';
+  html += prof.org + ' &nbsp;·&nbsp; Policy ' + doc.polNum + ' &nbsp;·&nbsp; ' + doc.standard;
+  html += '</div></div>';
+  html += '<div style="display:flex;gap:.5rem;align-items:center;flex-shrink:0;">';
+  html += '<button onclick="copyCarfDoc(\'' + safeId + '\')" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;">📋 Copy</button>';
+  html += '<button onclick="printToPDF(\'' + safeId + '\',\'' + doc.title.replace(/'/g,"\\'") + '\')" style="background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;">🖨 Print</button>';
+  html += '<button onclick="downloadCARFDoc(\'' + safeId + '\',\'' + doc.title.replace(/'/g,"\\'") + '\',\'' + prof.org.replace(/'/g,"\\'") + '\')" style="background:#c8a951;color:#fff;border:none;border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;">⬇ ESA PDF</button>';
+  html += '<button onclick="downloadFillablePDF(\'' + safeId + '\',\'' + doc.title.replace(/'/g,"\\'") + '\')" style="background:#3a5c2a;color:#fff;border:none;border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;">📝 Fillable</button>';
+  html += '<button onclick="saveCARFToDrive(\'' + safeId + '\',\'' + doc.title.replace(/'/g,"\\'") + '\',\'' + doc.polNum + '\')" style="background:#3a6b1a;color:#fff;border:none;border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Drive</button>';
+  html += '<button onclick="openFullPreview(\'' + safeId + '\',\'' + doc.title.replace(/'/g,"\\'") + '\')" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer;">⛶ Full View</button>';
+  html += '</div></div>';
+
+  // ── Metadata table (ZION/YESS format) ────────────────────────────────────
+  if (!isHtmlDoc) {
+    html += '<table class="carf-policy-meta-table">';
+    html += '<tr><td>Policy Number</td><td>' + doc.polNum + '</td></tr>';
+    html += '<tr><td>Effective Date</td><td>July 1, 2025</td></tr>';
+    html += '<tr><td>Last Reviewed</td><td>' + new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) + '</td></tr>';
+    html += '<tr><td>Approved By</td><td>' + (prof.ed || '[Executive Director Name]') + (prof.title ? ', ' + prof.title : '') + '</td></tr>';
+    html += '<tr><td>CARF Standard</td><td>' + doc.standard + '</td></tr>';
+    html += '</table>';
+  }
+
+  // ── Document body ──────────────────────────────────────────────────────────
+  if (isHtmlDoc) {
+    // Forms/templates — render as HTML (already formatted by AI)
+    html += '<div style="padding:1.25rem 1.5rem;" id="' + safeId + '">' + rawText + '</div>';
+  } else {
+    // Policies/plans — render structured text beautifully
+    html += '<div style="padding:1.25rem 1.5rem;" id="' + safeId + '">';
+    html += renderPolicyBody(rawText);
+    html += '</div>';
+  }
+
+  html += '</div>';
+  return html;
+}
+
+function renderPolicyBody(text) {
+  // Parse section headers (ALL CAPS followed by colon) and render nicely
+  var html = '';
+  var sections = text.split(/\n(?=[A-Z][A-Z\s\/\-&]{3,}:)/);
+
+  sections.forEach(function(block) {
+    block = block.trim();
+    if (!block) return;
+
+    // Check if it starts with a section header
+    var headerMatch = block.match(/^([A-Z][A-Z\s\/\-&]{2,}):\s*([\s\S]*)$/);
+    if (headerMatch) {
+      var label = headerMatch[1].trim();
+      var body = headerMatch[2].trim();
+      html += '<div class="carf-policy-section-head">' + label + '</div>';
+      html += renderPolicyParagraph(body);
+    } else {
+      html += renderPolicyParagraph(block);
+    }
+  });
+
+  return html || '<div style="white-space:pre-wrap;font-size:13.5px;line-height:1.85;color:#2d3748;">' + escapeHtml(text) + '</div>';
+}
+
+function renderPolicyParagraph(text) {
+  if (!text.trim()) return '';
+  var html = '<div style="font-size:13.5px;line-height:1.85;color:#2d3748;margin-bottom:.75rem;">';
+
+  // Split into numbered/lettered items vs paragraph text
+  var lines = text.split('\n');
+  var inList = false;
+
+  lines.forEach(function(line) {
+    line = line.trim();
+    if (!line) { html += '<br/>'; return; }
+
+    // Highlight [REVISE ---] notes in amber
+    line = line.replace(/\[REVISE\s*---([^\]]*)\]/gi, function(m, content) {
+      return '<span style="background:#fff8e1;border:1px solid #ffd54f;border-radius:4px;padding:1px 6px;font-size:12px;color:#e65100;font-weight:600;">[REVISE — ' + content.trim() + ']</span>';
+    });
+
+    // Numbered items (1. 2. etc)
+    if (/^\d+\./.test(line)) {
+      html += '<div style="font-weight:700;color:#1a3a5c;margin-top:.6rem;margin-bottom:2px;">' + line + '</div>';
+    }
+    // Lettered sub-items (a. b. i. ii. etc)
+    else if (/^[a-z]{1,3}[\.\)]\s/.test(line) || /^[ivxIVX]+[\.\)]\s/.test(line)) {
+      html += '<div style="margin-left:1.25rem;padding-left:.25rem;border-left:2px solid #e2e8f0;margin-bottom:2px;">' + line + '</div>';
+    }
+    // Bullet points
+    else if (/^[-•·]/.test(line)) {
+      html += '<div style="margin-left:1rem;margin-bottom:2px;">· ' + line.replace(/^[-•·]\s*/,'') + '</div>';
+    }
+    else {
+      html += '<div style="margin-bottom:3px;">' + line + '</div>';
+    }
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function copyCarfDoc(safeId) {
+  var el = document.getElementById(safeId);
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText || el.textContent)
+    .then(function(){ showAlert('Document copied to clipboard!','success'); })
+    .catch(function(){ showAlert('Copy failed — try selecting the text manually.','error'); });
+}
+
+function downloadCARFDoc(safeId, title, orgName) {
+  var el = document.getElementById(safeId);
+  if (!el) return;
+
+  // Build a clean printable HTML document
+  var content = el.innerHTML;
+  var docHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8">'
+    + '<title>' + title + ' — ' + orgName + '</title>'
+    + '<style>'
+    + 'body { font-family: Arial, sans-serif; max-width: 750px; margin: 40px auto; padding: 0 20px; color: #222; font-size: 13pt; line-height: 1.7; }'
+    + 'h1 { font-size: 16pt; color: #1a3a5c; border-bottom: 2px solid #1a3a5c; padding-bottom: 8px; margin-bottom: 4px; }'
+    + 'table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12pt; }'
+    + 'td { padding: 6px 10px; border: 1px solid #ccc; }'
+    + 'td:first-child { background: #f0f5eb; font-weight: bold; width: 38%; }'
+    + '.section-head { font-weight: bold; font-size: 12pt; text-transform: uppercase; letter-spacing: 0.5px; color: #1a3a5c; border-bottom: 1.5px solid #2d5016; padding-bottom: 3px; margin: 18px 0 6px; }'
+    + '.revise { background: #fff8e1; border: 1px solid #ffd54f; border-radius: 3px; padding: 1px 5px; font-size: 11pt; color: #e65100; font-weight: bold; }'
+    + 'p { margin: 0 0 8px; }'
+    + '@media print { body { margin: 0; } }'
+    + '</style></head><body>'
+    + '<h1>' + title + '</h1>'
+    + content
+    + '</body></html>';
+
+  var blob = new Blob([docHtml], { type: 'text/html' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = orgName.replace(/[^a-z0-9]/gi,'_') + '_' + title.replace(/[^a-z0-9]/gi,'_') + '.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showAlert('Downloaded! Open in Word or any browser to print/save as PDF.','success');
+}
+
+function openFullPreview(safeId, title) {
+  var el = document.getElementById(safeId);
+  if (!el) return;
+
+  var modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:2rem;overflow-y:auto;';
+
+  var box = document.createElement('div');
+  box.style.cssText = 'background:#fff;border-radius:14px;max-width:780px;width:100%;padding:2rem;position:relative;margin:auto;';
+
+  box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">'
+    + '<div style="font-family:serif;font-size:18px;font-weight:700;color:#1a3a5c;">' + title + '</div>'
+    + '<button onclick="this.closest(\'div[style*=fixed]\').remove()" style="background:#f1f4f9;border:none;border-radius:8px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;">✕ Close</button>'
+    + '</div>'
+    + el.innerHTML;
+
+  modal.appendChild(box);
+  document.body.appendChild(modal);
+  modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── CARF CONSULTANT CHAT ─────────────────────────────────────────────────────
+function renderCARFConsult(pane) {
+  var html = '<div class="card" style="border-left:4px solid #3a6b1a;">';
+  html += '<div style="font-family:\'DM Serif Display\',serif;font-size:16px;color:#1a3a5c;margin-bottom:4px;">⚡ AI CARF Consultant</div>';
+  html += '<div style="font-size:12.5px;color:#7a8499;margin-bottom:1rem;">Ask anything about CARF standards, document requirements, survey preparation, or gap analysis. Trained on the 2026 BH &amp; CYS Manuals.</div>';
+  html += '<div id="carf-chat-log" class="carf-chat-wrap" style="min-height:120px;max-height:420px;overflow-y:auto;border:1px solid #dde8d0;border-radius:10px;padding:.75rem;margin-bottom:.75rem;background:#fafcf8;">';
+  html += '<div class="carf-chat-msg carf-chat-ai">Hello! I\'m your CARF Accreditation Consultant, trained on the 2026 BH and CYS Standards Manuals. I can help you:\n\n• Understand what\'s required for any specific standard\n• Identify which documents your program needs\n• Prepare for survey questions\n• Interpret standards for your specific program type\n• Conduct a gap analysis of your current documentation\n\nWhat would you like to know?</div>';
+  html += '</div>';
+
+  // Quick prompts
+  html += '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem;">';
+  var quickPrompts = [
+    'What documents does my program need for the survey?',
+    'What are the most common CARF findings?',
+    'What will surveyors look at during a site visit?',
+    'How do I demonstrate person-centered practices?',
+    'What is required for the Quality Improvement Plan (QIP)?'
+  ];
+  quickPrompts.forEach(function(q) {
+    html += '<button onclick="sendCARFChat(\'' + q.replace(/'/g,"\\'") + '\')" style="background:#eaf3e0;color:#2d5016;border:1px solid #b8d98a;border-radius:99px;padding:5px 12px;font-size:11.5px;font-weight:600;">' + q + '</button>';
+  });
+  html += '</div>';
+
+  html += '<div style="display:flex;gap:.5rem;">';
+  html += '<input type="text" id="carf-chat-input" placeholder="Ask about any CARF standard, requirement, or survey question..." style="flex:1;" onkeydown="if(event.key===\'Enter\')sendCARFChat()"/>';
+  html += '<button class="btn-primary" style="background:#2d5016;white-space:nowrap;" onclick="sendCARFChat()">Ask ✦</button>';
+  html += '</div></div>';
+
+  pane.innerHTML = html;
+}
+
+async function sendCARFChat(presetMsg) {
+  var key = getApiKey();
+  if (!key) { showAlert('Please enter your Anthropic API key to use the consultant.','error'); return; }
+
+  var input = document.getElementById('carf-chat-input');
+  var msg = presetMsg || (input ? input.value.trim() : '');
+  if (!msg) return;
+
+  var log = document.getElementById('carf-chat-log');
+  if (!log) return;
+
+  // Add user message
+  log.innerHTML += '<div class="carf-chat-msg carf-chat-user" style="align-self:flex-end;">' + escapeHtml(msg) + '</div>';
+  if (input) input.value = '';
+
+  // Add thinking indicator
+  var thinkId = 'think-' + Date.now();
+  log.innerHTML += '<div class="carf-chat-msg carf-chat-ai" id="' + thinkId + '"><span class="spinner" style="border-color:rgba(0,0,0,.15);border-top-color:#2d5016;"></span> Consulting CARF standards...</div>';
+  log.scrollTop = log.scrollHeight;
+
+  var prof = getCARFProfile();
+  carfChatHistory.push({ role: 'user', content: msg });
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1200,
+        system: 'You are an expert CARF accreditation consultant with deep expertise in the 2026 CARF Behavioral Health (BH) and Child and Youth Services (CYS) Standards Manuals. You have helped dozens of organizations successfully achieve CARF accreditation.\n\nOrganization context: ' + (prof.org || 'Not specified') + ' | Program: ' + (prof.program || 'Not specified') + ' | Manual: ' + (prof.manual || 'BH') + ' | State: ' + (prof.state || 'Not specified') + '\n\nProvide specific, practical guidance. Reference specific standard numbers (e.g., 1.A.6, 2.B.3) when relevant. Be direct and actionable. When listing documents, be specific about what\'s required vs. optional. Format responses clearly with short paragraphs or bullet points.',
+        messages: carfChatHistory
+      })
+    });
+
+    var data = await resp.json();
+    var reply = data.content[0].text;
+    carfChatHistory.push({ role: 'assistant', content: reply });
+
+    var thinkEl = document.getElementById(thinkId);
+    if (thinkEl) thinkEl.innerHTML = reply.replace(/\n/g,'<br/>');
+    log.scrollTop = log.scrollHeight;
+
+  } catch(e) {
+    var thinkEl = document.getElementById(thinkId);
+    if (thinkEl) thinkEl.innerHTML = 'Error: ' + e.message;
+  }
+}
+
+// ── PROFILE MANAGEMENT ───────────────────────────────────────────────────────
+function getCARFProfile() {
+  return {
+    org: document.getElementById('cp-org')?.value || localStorage.getItem('cp-org') || '',
+    ed: document.getElementById('cp-ed')?.value || localStorage.getItem('cp-ed') || '',
+    title: document.getElementById('cp-title')?.value || localStorage.getItem('cp-title') || '',
+    state: document.getElementById('cp-state')?.value || localStorage.getItem('cp-state') || '',
+    city: document.getElementById('cp-city')?.value || localStorage.getItem('cp-city') || '',
+    fund: document.getElementById('cp-fund')?.value || localStorage.getItem('cp-fund') || '',
+    manual: document.getElementById('cp-manual')?.value || 'BH',
+    program: document.getElementById('cp-program')?.value || '',
+    pop: document.getElementById('cp-pop')?.value || ''
+  };
+}
+
+function saveCARFProfile() {
+  var prof = getCARFProfile();
+  Object.keys(prof).forEach(function(k){ localStorage.setItem('cp-' + k, prof[k]); });
+  var ind = document.getElementById('carf-org-indicator');
+  if (ind && prof.org) ind.innerHTML = '✓ ' + prof.org;
+  showAlert('CARF profile saved!','success');
+}
+
+function loadCARFProfileFromStorage() {
+  var fields = ['org','ed','title','state','city','fund'];
+  fields.forEach(function(f){
+    var val = localStorage.getItem('cp-' + f);
+    var el = document.getElementById('cp-' + f);
+    if (el && val) el.value = val;
+  });
+  var manual = localStorage.getItem('cp-manual');
+  if (manual) { var el = document.getElementById('cp-manual'); if (el) el.value = manual; }
+  var program = localStorage.getItem('cp-program');
+  if (program) { var el = document.getElementById('cp-program'); if (el) el.value = program; }
+  var pop = localStorage.getItem('cp-pop');
+  if (pop) { var el = document.getElementById('cp-pop'); if (el) el.value = pop; }
+
+  var org = localStorage.getItem('cp-org');
+  var ind = document.getElementById('carf-org-indicator');
+  if (ind && org) ind.innerHTML = '✓ ' + org;
+}
+
+
+// ── CARF INIT ─────────────────────────────────────────────────────────────────
+// Run after page loads
+setTimeout(function() {
+  loadCARFProfileFromStorage();
+  // Auto-load first section
+  var firstNav = document.querySelector('.carf-nav-item.carf-active');
+  if (firstNav) {
+    var pane = document.getElementById('carf-pane');
+    if (pane) loadCARFSection('1A', firstNav);
+  }
+}, 100);
+
+</script>
+</body>
+</html>
